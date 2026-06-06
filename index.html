@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Il Taccuino del Fornaio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+    <!-- ========================================== -->
+    <!-- CONFIGURAZIONE PER APPLICAZIONE SMARTPHONE -->
+    <!-- ========================================== -->
+    <!-- Permette l'avvio a tutto schermo (senza barre del browser) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Rende la barra di stato superiore semitrasparente o nera -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Il nome che apparirà sotto l'icona nella schermata Home dello smartphone -->
+    <meta name="apple-mobile-web-app-title" content="Taccuino">
+    <!-- ========================================== -->
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        
+        /* Sostituito il nero di sfondo con un caldissimo marrone cuoio scuro/espresso */
+        body, html { 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            font-family: 'Cormorant Garamond', serif; 
+            color: #4a2711; /* Sostituito il nero dei testi con un marrone tabacco intenso */
+            background-color: #231207; /* Caldo color legno scuro esterno */
+        }
+
+        /* */
+        @keyframes sfumaIngresso {
+            0% { opacity: 0; filter: sepia(0.3) contrast(0.9) brightness(0.8); }
+            100% { opacity: 1; filter: sepia(0) contrast(1) brightness(1); }
+        }
+
+        #app-container { 
+            width: 100%; 
+            height: 100%; 
+            position: relative; 
+            background-size: 100% 100%; 
+            background-position: center; 
+            transition: background-image 0.4s ease-in-out; 
+            margin: 0 auto; 
+            max-width: 412px; 
+            /* Delicato bacio di luce caldo all'avvio su tutta la pagina */
+            animation: sfumaIngresso 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        
+        /* Area Home invisibile mappata sul marchio superiore pergamena */
+        .header-marchio { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 180px; 
+            cursor: pointer; 
+            display: none; 
+            z-index: 10; 
+            background: rgba(255,255,255,0.01);
+        }
+        
+        /* Area cliccabile centrale nella Home pergamena */
+        #marchio-centro-home { 
+            position: absolute; 
+            top: 30%; 
+            left: 10%; 
+            width: 80%; 
+            height: 40%; 
+            cursor: pointer; 
+            z-index: 8; 
+            background: rgba(255,255,255,0.01);
+        }
+
+        /* Scatola di scorrimento del testo (Calibrata per non coprire il titolo superiore) */
+        #scroll-box { 
+            position: absolute; 
+            top: 230px;      
+            bottom: 130px;   
+            left: 12%; 
+            width: 76%; 
+            overflow-y: auto; 
+            overflow-x: hidden; 
+            padding: 5px; 
+            display: none; 
+            z-index: 5; 
+            -webkit-overflow-scrolling: touch; 
+        }
+        #scroll-box::-webkit-scrollbar { width: 2px; }
+        #scroll-box::-webkit-scrollbar-thumb { background: rgba(90, 42, 17, 0.15); }
+
+        /* Barra dei Timbri Fissa (Calibrata e traslata verso l'alto per centrarsi sopra le icone dello sfondo) */
+        #barra-timbri { 
+            position: absolute; 
+            bottom: 48px;    
+            left: 5%; 
+            width: 90%; 
+            height: 70px; 
+            display: flex; 
+            justify-content: space-around; 
+            align-items: center; 
+            z-index: 10; 
+        }
+        .timbro-btn { 
+            position: relative;
+            width: 11%; 
+            height: 60px; 
+            cursor: pointer; 
+            background: rgba(255,255,255,0.01); 
+        }
+        .timbro-btn.attivo { 
+            background: rgba(90, 42, 17, 0.08); 
+            border-radius: 50%; 
+            box-shadow: 0 0 10px rgba(90, 42, 17, 0.15);
+        }
+
+        /* NUMERO RICETTA STILIZZATO */
+        .numero-ricetta-tag { 
+            display: block; 
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem; 
+            font-weight: 700; 
+            color: #8b3a00; /* Sostituito il rosso con un caldo marrone ambrato/ruggine */
+            text-align: center; 
+            text-transform: uppercase; 
+            margin-bottom: 5px; 
+            letter-spacing: 1px; 
+        }
+
+        /* */
+        h2 { 
+            font-family: 'Cinzel', serif; 
+            font-size: 1.4rem; 
+            font-weight: 700;
+            text-align: center; 
+            margin-bottom: 18px; 
+            color: #5a2c11; /* Marrone caldo cupo */
+            letter-spacing: 2px; 
+            line-height: 1.2;
+            border-bottom: 1px solid rgba(90, 42, 17, 0.2);
+            padding-bottom: 5px;
+        }
+
+        h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #5a2c11;
+            margin-top: 22px;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed rgba(90, 42, 17, 0.15);
+            padding-bottom: 2px;
+        }
+
+        /* Testo romanzato interamente in corsivo letterario d'epoca */
+        p { 
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem; 
+            line-height: 1.45; 
+            margin-bottom: 14px; 
+            text-align: justify; 
+            text-indent: 15px;
+            font-weight: 500;
+            font-style: italic; 
+        }
+
+        /* Testo descrittivo per l'elenco dei programmi */
+        .desc-programma {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            line-height: 1.4;
+            margin-bottom: 18px;
+            text-align: justify;
+            text-indent: 0;
+            font-style: italic;
+            color: #5d3f2a; /* Marrone tabacco morbido */
+        }
+
+        .nota-fornaio { 
+            font-style: italic; 
+            font-weight: 600;
+            color: #70472b; 
+            border-left: 2px solid #5a2c11; 
+            padding-left: 10px; 
+            margin: 22px 0; 
+            font-size: 1.15rem;
+            text-indent: 0;
+        }
+
+        /* STRUTTURE INTERATTIVE SCHEDA RICETTA */
+        .interact-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            background: rgba(90, 42, 17, 0.05); 
+            padding: 6px; 
+            border-radius: 6px; 
+        }
+        .interact-label { 
+            font-family: 'Cinzel', serif; 
+            font-size: 0.8rem; 
+            font-weight: bold; 
+            align-self: center; 
+            color: #5a2c11; 
+        }
+        .btn-group { display: flex; gap: 5px; }
+        .selector-btn { 
+            background: #e6d3b3; 
+            border: 1px solid #4a2711; 
+            color: #4a2711;
+            padding: 4px 10px; 
+            font-size: 0.8rem; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-family: sans-serif; 
+            font-weight: bold; 
+            transition: all 0.2s ease;
+        }
+        /* Sostituito il nero/grigio dell'attivo con un caldissimo marrone cuoio bruciato */
+        .selector-btn.active { 
+            background: #5a2c11; 
+            color: #f4ecd8; 
+            border-color: #5a2c11;
+        }
+        
+        .ancora-storia { 
+            display: block; 
+            text-align: center; 
+            color: #5a2c11; 
+            font-style: italic; 
+            font-size: 0.95rem; 
+            margin: 10px 0 15px 0; 
+            text-decoration: none; 
+            font-weight: bold; 
+        }
+        .box-info-girmi { 
+            background: rgba(90, 42, 17, 0.05); 
+            border: 1px solid rgba(90, 42, 17, 0.2); 
+            padding: 8px; 
+            border-radius: 6px; 
+            margin-bottom: 15px; 
+            font-size: 0.95rem; 
+            font-style: italic; 
+        }
+        .racconto-sezione { 
+            margin-top: 25px; 
+            padding-top: 15px; 
+            border-top: 2px double rgba(90, 42, 17, 0.3); 
+        }
+
+        /* */
+        ul, ol { margin-left: 18px; margin-bottom: 15px; }
+        li { font-size: 1.15rem; line-height: 1.5; margin-bottom: 6px; color: #4a2711; font-style: italic; }
+
+        /* Voci del ricettario d'epoca: testo semplice, maiuscolo, senza finestre bianche o bordi laterali */
+        .cat-item { 
+            background: none; 
+            padding: 12px 0; 
+            margin-bottom: 12px; 
+            border: none;
+            border-bottom: 1px dashed rgba(90, 42, 17, 0.2);
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-align: center;
+            cursor: pointer; 
+            color: #5a2c11;
+            transition: color 0.2s;
+        }
+        .cat-item:hover { color: #8b3a00; }
+
+        .back-link { 
+            font-family: 'Cormorant Garamond', serif; 
+            font-style: italic; 
+            color: #5a2c11; 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            display: inline-block; 
+            margin-bottom: 12px; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container" style="background-image: url('home_forno.jpg');">
+        
+        <div id="marchio-centro-home" onclick="caricaSezione('forno')"></div>
+        
+        <div class="header-marchio" onclick="vaiAllaHome()"></div>
+        
+        <div id="scroll-box"></div>
+
+        <div id="barra-timbri">
+            <div class="timbro-btn" id="t-forno" onclick="caricaSezione('forno')"></div>
+            <div class="timbro-btn" id="t-macchina" onclick="caricaSezione('macchina')"></div>
+            <div class="timbro-btn" id="t-ingredienti" onclick="caricaSezione('ingredienti')"></div>
+            <div class="timbro-btn" id="t-programmi" onclick="caricaSezione('programmi')"></div>
+            <div class="timbro-btn" id="t-ricettario" onclick="caricaSezione('ricettario')"></div>
+            <div class="timbro-btn" id="t-pagnottelle" onclick="caricaSezione('pagnottelle')"></div>
+            <div class="timbro-btn" id="t-diario" onclick="caricaSezione('diario')"></div>
+        </div>
+    </div>
+
+    <script>
+        // DATABASE RICETTE CON NARRAZIONE STILE DICKENS ESTESA E PROCEDURALE
+        const databaseRicette = [
+            {
+                id: "pane_classico_campagna",
+                titolo: "Pane Classico di Campagna",
+                categoria: "comuni",
+                programma: "1. NORMALE",
+                doratura: "MEDIO",
+                storia: "<p>Il sacro rito ha inizio con l'acqua tiepida, un battesimo necessario per ridestare il lievito; si versi con solennità nel catino di metallo, accertandosi che il tepore sia affine a quello di una stanza riscaldata dal camino. Se l'elemento liquido si dimostrasse troppo focoso, il piccolo e volubile folletto svanirebbe anzitempo; se invece fosse troppo gelido, si ostinerebbe in un sonno profondo, ignorando le vostre preghiere.</p><p>Una volta risvegliato l'ospite, si introduca la farina, nobile dama che esige di essere trattata con guanti di velluto, avendo cura di spargerla affinché separi nettamente le acque dagli angoli ove risiedono, gelosi e distanti, il sale e lo zucchero. Quando le pale della Girmi avviano il loro lento valzer meccanico, non cedete all'ansia: osservate come gli ingredienti, dapprima estranei e guardinghi, inizino a fondersi in un'unione indissolubile.</p><p>È in questo preciso istante che avviene il prodigio: la maglia glutinica comincia a tendersi e a farsi vibrante come le corde di un violino nel silenzio di un mattino di pioggia. Il procedimento richiede una titanica pazienza; lasciate che la macchina compia il suo dovere di instancabile artigiano e che il tempo sani ogni asprezza della materia, consegnando infine al calore del forno una massa che è ormai una creatura viva, pronta per l'abbraccio finale dell'oro e della fragranza.</p>",
+                dosiBase: { acqua: 280, farina: 480, sale: 1, zucchero: 1, lievito: 7 },
+                tipoFarina: "Farina Tipo 0 (o 80% Tipo 0 e 20% Manitoba)"
+            },
+            {
+                id: "pan_brioche_1",
+                titolo: "Pan Brioche della Domenica Mattina",
+                categoria: "colazioni",
+                programma: "5. BRIOCHE",
+                doratura: "CHIARO",
+                storia: "<p>Qui la faccenda si fa decisamente regale, poiché il Pan Brioche non è un semplice pane, bensì un'opera di puro velluto gastronomico. Il procedimento esige che si crei dapprima un'accogliente dimora unendo le uova e il latte tiepido, una miscela che già reca in sé il profumo delle mattine di festa. Quando la farina entra in scena, il composto comincia a farsi denso, ma è il burro il vero, superbo protagonista di questa narrazione domestica.</p><p>Questo nobile alleato non va gettato nella mischia grossolanamente, ma introdotto a piccoli pezzi, un po' alla volta, affinché venga incorporato con la delicatezza che si confà a un ospite di altissimo rango. Il valzer della macchina deve farsi carezzevole e ritmato; la pasta deve assorbire ogni singola oncia di grasso senza smarrire la propria dignità strutturale, tenendo il sale rigidamente confinato nel suo angolo remoto.</p><p>Lavorate e attendete finché l'impasto, con mossa d'altri tempi, non decida di staccarsi dalle pareti del cestello con aria superba, presentandosi all'occhio del fornaio lucido, elastico e soffice come il guanciale di una poltrona vittoriana. Solo allora la vostra personale battaglia contro la banalità della vita quotidiana potrà dirsi splendidamente vinta, pronta per essere coronata da una doratura leggera come un timido raggio di sole.</p>",
+                dosiBase: { latte: 140, uova: 2, burro: 70, farina: 400, sale: 0.5, zucchero: 3, lievito: 6 },
+                tipoFarina: "Farina Manitoba o Tipo 00",
+                isBrioche: true
+            },
+            {
+                id: "pane_segale_nord",
+                titolo: "Pane di Segale del Nord",
+                categoria: "europei",
+                programma: "3. INTEGRALE",
+                doratura: "SCURO",
+                storia: "<p>Nelle terre ove il vento del Nord soffia implacabile e la terra si fa dura come la pietra, la segale è da secoli la vera, indomita sovrana dei forni. Questo non è un pane che cerca la via della leggerezza effimera; è una pagnotta fiera, densa, dal colore della terra bagnata e dal profumo antico di bosco e di focolare acceso.</p><p>La farina di segale, priva della consueta docilità del grano tenero, esige una cura tutta sua: quando incontra l'acqua intiepidita e il miele (o lo zucchero grezzo), l'impasto si fa subito scuro e compatto, quasi restio a farsi domare dalle pale meccaniche della Girmi. Non temete se la massa vi apparirà meno elastica del solito; è la natura stessa di questo cereale austero, che richiede una cottura lenta e profonda, capace di forgiare una crosta bruna e protettiva.</p><p>Mentre la macchina lavora nel suo ritmo ipnotico, il sale deve attendere pazientemente il suo turno nell'angolo più remoto, lasciando che il lievito compia il miracolo di dare respiro a una materia così densa. Quando infine il calore del forno avrà compiuto l'opera, vi ritroverete tra le mani un pezzo di storia d'Europa, un pane che sa di Europa centrale, superbo se affettato sottile e accompagnato da un velo di burro salato o da pietanze robuste.</p>",
+                dosiBase: { 
+                acqua: 300, 
+                farina: 460, // Questa dose totale verrà ripartita come indicato sotto nel tipoFarina
+                sale: 1.5, 
+                zucchero: 1, // Ottimo se sostituito con un cucchiaino di miele scuro o malto
+                lievito: 7 
+            },
+                tipoFarina: "Miscela Nordica (230g di Farina di Segale e 230g di Farina Manitoba)",
+                isBrioche: false
+},
+        ];
+
+        let pesoAttuale = 750;
+        let lievitoAttuale = 'secco';
+
+        function vaiAllaHome() {
+            document.getElementById('app-container').style.backgroundImage = "url('home_forno.jpg')";
+            document.querySelector('.header-marchio').style.display = 'none';
+            document.getElementById('scroll-box').style.display = 'none';
+            document.getElementById('marchio-centro-home').style.display = 'block';
+            document.querySelectorAll('.timbro-btn').forEach(b => b.classList.remove('attivo'));
+        }
+
+        /* */
+        function caricaSezione(sezione) {
+            document.getElementById('app-container').style.backgroundImage = "url('pagina_base.jpg')";
+            document.querySelector('.header-marchio').style.display = 'block';
+            document.getElementById('marchio-centro-home').style.display = 'none';
+            
+            const box = document.getElementById('scroll-box');
+            box.style.display = 'block';
+            box.scrollTop = 0;
+
+            document.querySelectorAll('.timbro-btn').forEach(b => b.classList.remove('attivo'));
+            document.getElementById(`t-${sezione}`).classList.add('attivo');
+
+            if(sezione === 'forno') {
+                box.innerHTML = `
+                    <h2>Il Forno</h2>
+                    <p>Questo taccuino non è un simple compendio di pesi e misure, bensì il custode silenzioso di un'arte antica, un legame invisibile che stringe la nostra cucina al calore delle tradizioni più vere. Panificare, per noi, non significa semplicemente accostare ingredienti docili al comando di una macchina; significa stringere un patto di pazienza con il tempo, assecondare il respiro profondo del grano e accogliere il mistero della vita che si risveglia tra le mura domestiche.</p>
+                    <p>Ogni singola pagnotta che prende forma reca in sé il profumo dei mattini d'inverno, quando la casa è ancora immersa nel silenzio.</p>
+                    <p class="nota-fornaio">Dedicato a Francesca e Mauro, affinché non smettano mai di ascoltare il canto del pane.</p>
+                `;
+            } 
+            else if(sezione === 'macchina') {
+                box.innerHTML = `
+                    <h2>La Macchina</h2>
+                    <p>La nostra Girmi è lo strumento che dà corpo alla visione. Le suas pale sostituiscono le braccia, la sua resistenza ricrea il calore dell'antico forno a legna, ma la mente e il cuore restano del Fornaio. Conoscerne i comandi significa governare l'elemento.</p>
+                    <p>I tasti della plancia ci permettono di regolare il peso e il calore della cottura. Il display ci informa sullo stato dei tempi, mentre l'orologio interno lavora nel silenzio della notte per farci destare col profumo del pane caldo.</p>
+                `;
+            }
+            else if(sezione === 'ingredienti') {
+                box.innerHTML = `
+                    <h2>Ingredienti</h2>
+                    <h3>La Sequenza Sacra</h3>
+                    <p>L'ordine di inserimento nel cestello è legge inviolabile per preservare la forza degli ingredienti:</p>
+                    <ol>
+                        <li><strong>I Liquidi:</strong> L'acqua, che deve essere sempre tiepida, unita alle uova o al burro liquefatto quando la ricetta lo richiede.</li>
+                        <li><strong>Il Mantello:</strong> La farina versata fino a coprire del tutto l'acqua, creando uno scudo perfetto.</li>
+                        <li><strong>Gli Angoli Opposti:</strong> Il sale e lo zucchero (o il miele) sistemati ai lati estremi della vasca.</li>
+                        <li><strong>Il Cratere:</strong> Un piccolo nido scavato al centro della farina dove riporre il lievito. Non deve mai toccare il sale, poiché il sale neutralizzerebbe il lievito.</li>
+                    </ol>
+                    <h3>La Dispensa</h3>
+                    <ul>
+                        <li><strong>Tipo 00 (La Sottile):</strong> Leggera e raffinata, splendida per i dolci da credenza e le brioche d'altri tempi che cercano una morbidezza eterea.</li>
+                        <li><strong>Tipo 0 (La Tradizionale):</strong> La farina panificabile ideale: forte quanto basta, bilanciata, sincera colonna portante di ogni pagnotta comune.</li>
+                        <li><strong>Tipo 1 & Tipo 2 (Le Semi-Grezze):</strong> Macinate con sapiente parsimonia conservando intatte parti del chicco, regalano alla mollica un colore ambrato e aromi intensi di grano antico.</li>
+                        <li><strong>Manitoba (La Possente):</strong> Il cuore vigoroso della dispensa. Ricca di preziose proteine, è la forza bruta necessaria a sorreggere le lunghe lievitazioni e gli impasti più ricchi di burro e uova.</li>
+                        <li><strong>Semola Rimacinata (Il Sole d'Oro):</strong> Grano duro per regalare profumo rustico di campo, un magnifico colore dorato e una crosta fiera che canta sotto i denti.</li>
+                        <li><strong>Farina di Farro (La Storia):</strong> Antica e noble, dona agli impasti un sapore morbido, leggermente nocciolato, e una consistenza soffice.</li>
+                        <li><strong>Farina di Segale (La Tenace):</strong> Selvatica e scura, ideale per i pani di montagna. Regala consistenze fitte e sentori di terra umida e di camini accesi.</li>
+                        <li><strong>Farina Integrale (La Rustica):</strong> Il chicco intero macinato a pietra che porta in sé la crusca. Richiede più idratazione e un pizzico di Manitoba per non pesare troppo sulle pale della macchina.</li>
+                    </ul>
+                    <h3>I Lieviti</h3>
+                    <ul>
+                        <li><strong>Lievito Secco (Istantaneo):</strong> Il fedele alleato della macchina. Sempre pronto, costante e sicuro nei suoi ritmi, lavora in simbiosi col calore interno.</li>
+                        <li><strong>Lievito Fresco (In Panetto):</strong> Vivo e delicato. Va sbriciolato e sciolto nei liquidi tiepidi prima dell'avvio, prestando attenzione a non surriscaldarlo.</li>
+                        <li><strong>Lievito Madre Disidratato:</strong> La polvere del tempo. Unisce la praticità della macchina al sapore acidulo, complesso e digeribile del pane di una volta.</li>
+                        <li><strong>Pasta Madre Viva:</strong> Una creatura che respira. Richiede la mano esperta del fornaio per armonizzare i tempi di riposo, ma regala un'alveolatura e una conservazione leggendarie.</li>
+                        <li><strong>Lievito Istantaneo (Chimico):</strong> Il soffio immediato. Non aspetta la lievitazione, ma si attiva solo al calore dei fuochi: indispensabile per le torte del Programma 18.</li>
+                    </ul>
+                `;
+            }
+            else if(sezione === 'programmi') {
+                box.innerHTML = `
+                    <h2>I 19 Segreti della Girmi</h2>
+                    <p>La nostra fidata macchina metallica custodisce diciannove diversi cicli, diciannove sentieri che l'impasto può intraprendere a seconda della farina scelta e del fine che il fornaio si propone.</p>
+                    
+                    <h3>1. Normale</h3>
+                    <div class="desc-programma">Il pilastro della casa. Per il pane di tutti i giorni, sincero e fragrante.</div>
+                    
+                    <h3>2. Francese</h3>
+                    <div class="desc-programma">Mollica leggera e soffice, protetta da una crosta dorata e croccante che sa di antico.</div>
+                    
+                    <h3>3. Integrale</h3>
+                    <div class="desc-programma">Il profumo della terra e dei chicchi completi. Richiede pazienza, ma ripaga con il sapore della traditione.</div>
+                    
+                    <h3>4. Veloce</h3>
+                    <div class="desc-programma">Quando il calore domestico ha fretta, ma non rinuncia alla bontà.</div>
+                    
+                    <h3>5. Brioche</h3>
+                    <div class="desc-programma">Il risveglio dolce della domenica, un impasto ricco che profuma di burro e di festa.</div>
+                    
+                    <h3>6. Sandwich</h3>
+                    <div class="desc-programma">Una mollica compatta e morbidissima, ideale da farcire per i pomeriggi in compagnia.</div>
+                    
+                    <h3>7. Gluten Free</h3>
+                    <div class="desc-programma">Perché la nostra tavola accoglie tutti, nessuno escluso, con la massima cura.</div>
+                    
+                    <h3>8. Mix</h3>
+                    <div class="desc-programma">L'alchimia delle farine che si fondono insieme sotto lo sguardo attento del fornaio.</div>
+                    
+                    <h3>9. Impasto Integrale</h3>
+                    <div class="desc-programma">Solo la forza delle pale che lavorano le farine grezze, preparandole a una lenta e sana lievitazione.</div>
+                    
+                    <h3>10. Impasto Pizza</h3>
+                    <div class="desc-programma">La base della convivialità romagnola. Forza, elasticità e riposo per accogliere il fuoco del forno.</div>
+                    
+                    <h3>11. Impasto</h3>
+                    <div class="desc-programma">La materia prima che prende vita. Qui la macchina cede il passo alle mani del fornaio per la forma finale.</div>
+                    
+                    <h3>12. Mix 2</h3>
+                    <div class="desc-programma">Una seconda via per le combinazioni più creative e gli esperimenti di panificazione.</div>
+                    
+                    <h3>13. Porridge</h3>
+                    <div class="desc-programma">Caldo, denso e avvolgente. Il conforto delle mattine d'inverno ispirato ai vecchi racconti d'oltreoceano.</div>
+                    
+                    <h3>14. Scongela</h3>
+                    <div class="desc-programma">La carezza tiepida che risveglia il pane dal freddo, riportandolo alla fragranza del primo giorno.</div>
+                    
+                    <h3>15. Yogurt</h3>
+                    <div class="desc-programma">La pazienza del tempo e della temperatura costante che trasformano il latte in crema.</div>
+                    
+                    <h3>16. Mix/Cuoci</h3>
+                    <div class="desc-programma">Quando la creatività del momento richiede di mescolare e scaldare contemporaneamente, senza regole fisse.</div>
+                    
+                    <h3>17. Marmellata</h3>
+                    <div class="desc-programma">La frutta della nostra terra che bolle lentamente, trasformandosi in un tesoro zuccherino da spalmare.</div>
+                    
+                    <h3>18. Torta</h3>
+                    <div class="desc-programma">Il profumo dei dolci da credenza, soffici e fatti per riempire la cucina di ricordi d'infanzia.</div>
+                    
+                    <h3>19. Cuoci</h3>
+                    <div class="desc-programma">Solo il calore puro del forno. L'ultimo atto della sinfonia, quando l'impasto diventa finalmente pane.</div>
+                `;
+            }
+            else if(sezione === 'ricettario') {
+                mostraCategorieRicettario();
+            }
+            else if(sezione === 'pagnottelle') {
+                box.innerHTML = `
+                    <h2>Le Mie Pagnottelle</h2>
+                    <p>Qui troveranno posto i trionfi più grandi di Mauro e Francesca. Una galleria dei pani più riusciti, scritti per rimanere indimenticabili.</p>
+                `;
+            }
+            else if(sezione === 'diario') {
+                box.innerHTML = `
+                    <h2>Diario del Fornaio</h2>
+                    <p>Appunti liberi, variazioni di umidità, prove di idratazione con la Manitoba e sogni di nuove ricette da sperimentare al prossimo giro di pale.</p>
+                `;
+            }
+        }
+
+        /* */
+        function mostraCategorieRicettario() {
+            const box = document.getElementById('scroll-box');
+            box.innerHTML = `
+                <h2>Il Ricettario</h2>
+                <div class="cat-item" onclick="mostraListaCategoria('comuni')">Pani Comuni</div>
+                <div class="cat-item" onclick="mostraListaCategoria('europei')">Pani Europei</div>
+                <div class="cat-item" onclick="mostraListaCategoria('mondo')">Pani dal Mondo</div>
+                <div class="cat-item" onclick="mostraListaCategoria('sfiziosi')">Pani Sfiziosi</div>
+                <div class="cat-item" onclick="mostraListaCategoria('dolci')">Pani Dolci</div>
+                <div class="cat-item" onclick="mostraListaCategoria('impasti')">Impasti</div>
+                <div class="cat-item" onclick="mostraListaCategoria('colazioni')">Colazioni, Porridge e Marmellate</div>
+            `;
+        }
+
+        function mostraListaCategoria(catSlug) {
+            const box = document.getElementById('scroll-box');
+            let html = `<div class="back-link" onclick="mostraCategorieRicettario()">Torna alle Categorie</div><h2>Ricette</h2>`;
+            
+            let trovate = 0;
+            databaseRicette.forEach((r, index) => {
+                if(r.categoria === catSlug) {
+                    const numeroGlobale = index + 1;
+                    html += `<div class="cat-item" onclick="mostraDettaglioRicetta('${r.id}', ${numeroGlobale})"> N. ${numeroGlobale} - ${r.titolo}</div>`;
+                    trovate++;
+                }
+            });
+            
+            if(trovate === 0) { html += `<p>Nessuna ricetta presente in questa categoria.</p>`; }
+            box.innerHTML = html;
+            box.scrollTop = 0;
+        }
+
+        /* MODIFICATA PER RENDERLA COMPLETAMENTE LETTERARIA E COINVOLGENTE */
+        function mostraDettaglioRicetta(idRicetta, numeroProgressivo) {
+            const ricetta = databaseRicette.find(r => r.id === idRicetta);
+            if(!ricetta) return;
+
+            const box = document.getElementById('scroll-box');
+            let html = `<div class="back-link" onclick="mostraListaCategoria('${ricetta.categoria}')">Torna all'elenco</div>`;
+            html += `<span class="numero-ricetta-tag">Ricetta N. ${numeroProgressivo}</span>`;
+            html += `<h2 id="ricetta-titolo" style="margin-top:0;">${ricetta.titolo}</h2>`;
+            
+            html += `
+                <div class="interact-bar">
+                    <span class="interact-label">Peso:</span>
+                    <div class="btn-group">
+                        <button class="selector-btn ${pesoAttuale===500?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 500)">500g</button>
+                        <button class="selector-btn ${pesoAttuale===750?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 750)">750g</button>
+                        <button class="selector-btn ${pesoAttuale===1000?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 1000)">1000g</button>
+                    </div>
+                </div>
+                <div class="interact-bar">
+                    <span class="interact-label">Lievito:</span>
+                    <div class="btn-group">
+                        <button class="selector-btn ${lievitoAttuale==='secco'?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'secco')">Secco</button>
+                        <button class="selector-btn ${lievitoAttuale==='fresco'?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'fresco')">Fresco</button>
+                        <button class="selector-btn ${lievitoAttuale==='madre'?'active':''}" onclick="shallowParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'madre')">Madre</button>
+                    </div>
+                </div>
+                
+                <a href="#" class="ancora-storia" onclick="saltaAStoria(event)">Leggi il procedimento romanzato</a>
+
+                <div class="box-info-girmi">
+                    <strong>Impostazioni Girmi:</strong><br>
+                    Programma: ${ricetta.programma} | Doratura: ${ricetta.doratura}
+                </div>
+
+                <h3>I Componenti dell'Alchimia</h3>
+                <ol id="lista-ingredienti-dinamica"></ol>
+
+                <div class="racconto-sezione" id="sezione-storia">
+                    <h3>Il Racconto del Procedimento</h3>
+                    <div style="color: #4a2711;">${ricetta.storia}</div>
+                </div>
+            `;
+            box.innerHTML = html;
+            aggiornaDosiSchermo(ricetta);
+        }
+
+        function cambiaParametroRicetta(btnEl, idRicetta, numeroProgressivo, tipo, valore) {
+            if(tipo === 'peso') pesoAttuale = valore;
+            if(tipo === 'lievito') lievitoAttuale = valore;
+            
+            const siblings = btnEl.parentElement.querySelectorAll('.selector-btn');
+            siblings.forEach(s => s.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            const ricetta = databaseRicette.find(r => r.id === idRicetta);
+            aggiornaDosiSchermo(ricetta);
+        }
+
+        /* FUNZIONE DI SUPPORTO PER IL TASTO LIEVITO MADRE */
+        function shallowParametroRicetta(btnEl, idRicetta, numeroProgressivo, tipo, valore) {
+            cambiaParametroRicetta(btnEl, idRicetta, numeroProgressivo, tipo, valore);
+        }
+
+        /* */
+        function aggiornaDosiSchermo(ricetta) {
+    let coeffPeso = 1.0;
+    if(pesoAttuale === 500) coeffPeso = 0.66;
+    if(pesoAttuale === 1000) coeffPeso = 1.33;
+
+    let coeffLievito = 1.0; 
+    let nomeLievito = "Lievito di Birra Secco"; 
+    let unitaLievito = "g";
+    if(lievitoAttuale === 'fresco') { coeffLievito = 3.0; nomeLievito = "Lievito di Birra Fresco"; }
+    else if(lievitoAttuale === 'madre') { coeffLievito = 3.5; nomeLievito = "Lievito Madre Secco disidratato"; }
+
+    const farinaFin = (ricetta.dosiBase.farina * coeffPeso).toFixed(0);
+    const saleFin = (ricetta.dosiBase.sale * coeffPeso).toFixed(1);
+    const zuccheroFin = (ricetta.dosiBase.zucchero * coeffPeso).toFixed(1);
+    const lievitoFin = (ricetta.dosiBase.lievito * coeffPeso * coeffLievito).toFixed(1);
+
+    let htmlIngredienti = "";
+
+    // Gestione dinamica degli ingredienti per ricette ricche (es. Pan Brioche)
+    if(ricetta.isBrioche) {
+        const latteFin = (ricetta.dosiBase.latte * coeffPeso).toFixed(0);
+        const burroFin = (ricetta.dosiBase.burro * coeffPeso).toFixed(0);
+        
+        let uovaFin = ricetta.dosiBase.uova; 
+        if(pesoAttuale === 500) uovaFin = 1;
+        if(pesoAttuale === 1000) uovaFin = 3;
+
+        htmlIngredienti = `
+            <li><strong>I Liquidi e le Uova:</strong> ${latteFin} ml di Latte tiepido unito a ${uovaFin} Uovo/uova (da sbattere leggermente prima di versare).</li>
+            <li><strong>Il Mantello:</strong> ${farinaFin} g di ${ricetta.tipoFarina}.</li>
+            <li><strong>Angolo Opposto 1:</strong> ${saleFin} cucchiaino di Sale.</li>
+            <li><strong>Angolo Opposto 2:</strong> ${zuccheroFin} cucchiai grandi di Zucchero.</li>
+            <li><strong>Il Tocco Regale (Burro):</strong> ${burroFin} g di Burro morbido (da inserire a piccoli cubetti dopo i primi minuti di impasto).</li>
+            <li><strong>Nel Cratere Centrale:</strong> ${lievitoFin} ${unitaLievito} di ${nomeLievito} <em>(incolume, lontano dal sale!)</em>.</li>
+        `;
+    } else {
+        // Sequenza classica per i pani standard
+        const acquaFin = (ricetta.dosiBase.acqua * coeffPeso).toFixed(0);
+        htmlIngredienti = `
+            <li><strong>Liquidi (sempre tiepidi):</strong> ${acquaFin} ml di Acqua.</li>
+            <li><strong>Il Mantello:</strong> ${farinaFin} g di ${ricetta.tipoFarina}.</li>
+            <li><strong>Angolo Opposto 1:</strong> ${saleFin} cucchiaino/i di Sale.</li>
+            <li><strong>Angolo Opposto 2:</strong> ${zuccheroFin} cucchaino/i di Zucchero o Miele.</li>
+            <li><strong>Nel Cratere Centrale:</strong> ${lievitoFin} ${unitaLievito} di ${nomeLievito} <em>(lontano dal sale!)</em>.</li>
+        `;
+    }
+
+    document.getElementById('lista-ingredienti-dinamica').innerHTML = htmlIngredienti;
+}
+
+        function saltaAStoria(e) { e.preventDefault(); document.getElementById('sezione-storia').scrollIntoView({ behavior: 'smooth' }); }
+    </script>
+</body>
+</html>
