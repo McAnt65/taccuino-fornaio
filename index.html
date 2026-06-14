@@ -5,28 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Il Taccuino del Fornaio</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-    <!-- ========================================== -->
-    <!-- CONFIGURAZIONE PER APPLICAZIONE SMARTPHONE -->
-    <!-- ========================================== -->
-    <!-- Permette l'avvio a tutto schermo (senza barre del browser) -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
     
-    <!-- Rende la barra di stato superiore semitrasparente o nera -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
-    <!-- Il nome che apparirà sotto l'icona nella schermata Home dello smartphone -->
-    <meta name="apple-mobile-web-app-title" content="Taccuino">
-    <!-- ========================================== -->
-    <!-- ICONA PER LA SCHERMATA HOME -->
-    <!-- ========================================== -->
-    <!-- Questa riga dice al telefono di usare l'immagine come icona -->
-    <link rel="apple-touch-icon" href="icona.png">
-    <link rel="icon" type="image/png" href="icona.png">
-    
-
-    <!-- ========================================== -->
-    <!-- ========================================== -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         
@@ -315,52 +294,434 @@
             <div class="timbro-btn" id="t-diario" onclick="caricaSezione('diario')"></div>
         </div>
     </div>
+<!-- Stile elegante e d'epoca per la dicitura e la sovrapposizione della foto -->
+<style>
+    .vedi-foto-btn {
+        font-size: 0.75em;
+        letter-spacing: 1px;
+        color: #8c6239;
+        margin-left: 15px;
+        cursor: pointer;
+        font-weight: normal;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+    .vedi-foto-btn:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+    /* Il contenitore d'epoca che copre la pergamena */
+    #sovrapposizione-foto {
+        display: none;
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(26, 18, 10, 0.85); /* Un'ombra scura e calda */
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+    .cornice-foto-antica {
+        background: #f4ecd8; /* Colore carta antica */
+        padding: 15px;
+        border: 2px solid #5c3a21;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        width: 100%;
+        max-width: 400px; /* <--- Questo blocca la larghezza massima a una misura elegante! */
+        box-sizing: border-box;
+        text-align: center;
+    }
+    .cornice-foto-antica img {
+        width: 100%; /* <--- Costringe la foto ad adattarsi alla larghezza della cornice */
+        height: auto; /* <--- Mantiene le proporzioni originali senza schiacciare il pane */
+        max-height: 60vh; /* Impedisce che diventi troppo alta sui monitor verticali */
+        border: 1px solid #c2b296;
+        display: block;
+        object-fit: contain;
+    }
+    .chiudi-foto-txt {
+        margin-top: 15px;
+        font-family: serif;
+        font-size: 0.9em;
+        letter-spacing: 2px;
+        color: #5c3a21;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .chiudi-foto-txt:hover {
+        text-decoration: underline;
+    }
+</style>
 
+<!-- Struttura della finestra volante -->
+<div id="sovrapposizione-foto" onclick="chiudiFotoSovrapposizione()">
+    <div class="cornice-foto-antica" onclick="event.stopPropagation()">
+        <img id="foto-ingrandita" src="" alt="Pane del Taccuino">
+        <div class="chiudi-foto-txt" onclick="chiudiFotoSovrapposizione()">[ CHIUDI VISIONE ]</div>
+    </div>
+</div>
+
+<script>
+// Funzioni alchemiche per mostrare e nascondere la foto
+function apriFotoSovrapposizione(nomeFile) {
+    document.getElementById('foto-ingrandita').src = nomeFile;
+    document.getElementById('sovrapposizione-foto').style.display = 'flex';
+}
+function chiudiFotoSovrapposizione() {
+    document.getElementById('sovrapposizione-foto').style.display = 'none';
+}
+</script>
     <script>
         // DATABASE RICETTE CON NARRAZIONE STILE DICKENS ESTESA E PROCEDURALE
-        const databaseRicette = [
-            {
-                id: "pane_classico_campagna",
-                titolo: "Pane Classico di Campagna",
-                categoria: "comuni",
-                programma: "1. NORMALE",
-                doratura: "MEDIO",
-                storia: "<p>Il sacro rito ha inizio con l'acqua tiepida, un battesimo necessario per ridestare il lievito; si versi con solennità nel catino di metallo, accertandosi che il tepore sia affine a quello di una stanza riscaldata dal camino. Se l'elemento liquido si dimostrasse troppo focoso, il piccolo e volubile folletto svanirebbe anzitempo; se invece fosse troppo gelido, si ostinerebbe in un sonno profondo, ignorando le vostre preghiere.</p><p>Una volta risvegliato l'ospite, si introduca la farina, nobile dama che esige di essere trattata con guanti di velluto, avendo cura di spargerla affinché separi nettamente le acque dagli angoli ove risiedono, gelosi e distanti, il sale e lo zucchero. Quando le pale della Girmi avviano il loro lento valzer meccanico, non cedete all'ansia: osservate come gli ingredienti, dapprima estranei e guardinghi, inizino a fondersi in un'unione indissolubile.</p><p>È in questo preciso istante che avviene il prodigio: la maglia glutinica comincia a tendersi e a farsi vibrante come le corde di un violino nel silenzio di un mattino di pioggia. Il procedimento richiede una titanica pazienza; lasciate che la macchina compia il suo dovere di instancabile artigiano e che il tempo sani ogni asprezza della materia, consegnando infine al calore del forno una massa che è ormai una creatura viva, pronta per l'abbraccio finale dell'oro e della fragranza.</p>",
-                dosiBase: { acqua: 280, farina: 480, sale: 1, zucchero: 1, lievito: 7 },
-                tipoFarina: "Farina Tipo 0 (o 80% Tipo 0 e 20% Manitoba)"
-            },
-            {
-                id: "pan_brioche_1",
-                titolo: "Pan Brioche della Domenica Mattina",
-                categoria: "colazioni",
-                programma: "5. BRIOCHE",
-                doratura: "CHIARO",
-                storia: "<p>Qui la faccenda si fa decisamente regale, poiché il Pan Brioche non è un semplice pane, bensì un'opera di puro velluto gastronomico. Il procedimento esige che si crei dapprima un'accogliente dimora unendo le uova e il latte tiepido, una miscela che già reca in sé il profumo delle mattine di festa. Quando la farina entra in scena, il composto comincia a farsi denso, ma è il burro il vero, superbo protagonista di questa narrazione domestica.</p><p>Questo nobile alleato non va gettato nella mischia grossolanamente, ma introdotto a piccoli pezzi, un po' alla volta, affinché venga incorporato con la delicatezza che si confà a un ospite di altissimo rango. Il valzer della macchina deve farsi carezzevole e ritmato; la pasta deve assorbire ogni singola oncia di grasso senza smarrire la propria dignità strutturale, tenendo il sale rigidamente confinato nel suo angolo remoto.</p><p>Lavorate e attendete finché l'impasto, con mossa d'altri tempi, non decida di staccarsi dalle pareti del cestello con aria superba, presentandosi all'occhio del fornaio lucido, elastico e soffice come il guanciale di una poltrona vittoriana. Solo allora la vostra personale battaglia contro la banalità della vita quotidiana potrà dirsi splendidamente vinta, pronta per essere coronata da una doratura leggera come un timido raggio di sole.</p>",
-                dosiBase: { latte: 140, uova: 2, burro: 70, farina: 400, sale: 0.5, zucchero: 3, lievito: 6 },
-                tipoFarina: "Farina Manitoba o Tipo 00",
-                isBrioche: true
-            },
-            {
-                id: "pane_segale_nord",
-                titolo: "Pane di Segale del Nord",
-                categoria: "europei",
-                programma: "3. INTEGRALE",
-                doratura: "SCURO",
-                storia: "<p>Nelle terre ove il vento del Nord soffia implacabile e la terra si fa dura come la pietra, la segale è da secoli la vera, indomita sovrana dei forni. Questo non è un pane che cerca la via della leggerezza effimera; è una pagnotta fiera, densa, dal colore della terra bagnata e dal profumo antico di bosco e di focolare acceso.</p><p>La farina di segale, priva della consueta docilità del grano tenero, esige una cura tutta sua: quando incontra l'acqua intiepidita e il miele (o lo zucchero grezzo), l'impasto si fa subito scuro e compatto, quasi restio a farsi domare dalle pale meccaniche della Girmi. Non temete se la massa vi apparirà meno elastica del solito; è la natura stessa di questo cereale austero, che richiede una cottura lenta e profonda, capace di forgiare una crosta bruna e protettiva.</p><p>Mentre la macchina lavora nel suo ritmo ipnotico, il sale deve attendere pazientemente il suo turno nell'angolo più remoto, lasciando che il lievito compia il miracolo di dare respiro a una materia così densa. Quando infine il calore del forno avrà compiuto l'opera, vi ritroverete tra le mani un pezzo di storia d'Europa, un pane che sa di Europa centrale, superbo se affettato sottile e accompagnato da un velo di burro salato o da pietanze robuste.</p>",
-                dosiBase: { 
-                acqua: 300, 
-                farina: 460, // Questa dose totale verrà ripartita come indicato sotto nel tipoFarina
-                sale: 1.5, 
-                zucchero: 1, // Ottimo se sostituito con un cucchiaino di miele scuro o malto
-                lievito: 7 
-            },
-                tipoFarina: "Miscela Nordica (230g di Farina di Segale e 230g di Farina Manitoba)",
-                isBrioche: false
-},
-        ];
+      const databaseRicette = [
+    {
+        id: "pane_campagna",
+        immagine: "pane_classico_di_campagna.jpg",
+        titolo: "Pane Classico di Campagna",
+        categoria: "comuni",
+        programma: "1. BASE",
+        doratura: "MEDIO",
+        storia: "<p>Il profumo del pane antico che evoca i risvegli in campagna, quando l'aria del mattino è ancora pungente e il camino sparge nell'aria l'odore della legna arsa. Questa ricetta racchiude l'essenza della panificazione tradizionale: una crosta spessa, dorata e croccante che protegge una mollica soffice, alveolata e dal sapore leggermente ambrato.</p><p>Ogni fetta racconta la storia di gesti antichi, di mani sapienti che lavoravano l'impasto sulla spianatoia di legno all'alba. Utilizzando il programma BASE della tua Girmi, la macchina imiterà quel calore e quella forza costanti, ideali per sviluppare una maglia glutinica perfetta. È il pane perfetto da condividere a tavola, ideale da accompagnare a un filo d'olio buono, a formaggi stagionati o da tostare la mattina con un velo di marmellata fatta in casa.</p>",
+        // 🌟 Bilanciamento perfetto per farina tipo 0 (Idratazione 56%)
+        dosiBase: { acqua: 280, farina: 500, sale: 1, zucchero: 1, lievito: 7 },
+        tipoFarina: "Farina Tipo 0",
+        isBrioche: false,
+        note: "✨ <strong>Il Consiglio del Fornaio:</strong> Per un tocco ancora più rustico, se la trovi, usa una farina Tipo 0 macinata a pietra. Questa idratazione garantisce che la cupola del pane rimanga bella gonfia e non collassi durante la cottura."
+    },
+    {
+        id: "pan_brioche",
+        immagine: "pan_brioche.jpg",
+        titolo: "Pan Brioche della Domenica Mattina",
+        categoria: "colazioni",
+        programma: "4. DOLCE",
+        doratura: "CHIARO",
+        storia: "<p>Una carezza soffice e profumata per i giorni di festa, capace di trasformare il risveglio in un momento di pura magia domestica. Il Pan Brioche della Domenica Mattina è l'alchimia perfetta tra la morbidezza del burro e la dolcezza dello zucchero, uniti in un abbraccio dorato che profuma di casa, di sogni e di colazioni lente.</p><p>Mentre la macchina lavora l'impasto con il programma DOLCE, la cucina si scalda e l'attesa diventa parte stessa del rito. La consistenza incredibilmente eterea e leggera di questa preparazione è dovuta all'uso della farina Manitoba, che sostiene la ricchezza dei grassi del burro e delle uova, regalando una struttura filante che si scioglie in bocca. Ottimo da gustare ancora tiepido, tagliato a fette spesse, magari arricchito con gocce di cioccolato o accompagnato da una tazza di buon latte caldo.</p>",        dosiBase: { latte: 220, farina: 450, burro: 60, sale: 1, zucchero: 3, lievito: 6, uova: 2 },
+        tipoFarina: "Farina Manitoba",
+        isBrioche: true,
+        note: "<strong>Consiglio:</strong> Inserisci le uova leggermente sbattute insieme al latte tiepido."
+    },
+    {
+        id: "sfoglia_emiliana",
+        immagine: "foto_sfoglia.jpg",
+        titolo: "Sfoglia all'Uovo Emiliana",
+        categoria: "impasti", 
+        programma: "11. IMPASTO", // <--- Corretto secondo i 19 Segreti!
+        doratura: "-",
+        storia: "<p>Nel cuore dell'Emilia, il mattarello è una bacchetta magica e la sfoglia d'oro è il lenzuolo che accoglie i segreti della domenica. Questa ricetta evoca le cucine avvolte dal vapore dei brodi primordiali, dove le sfogline, con gesti fieri e cadenzati, trasformano la semplicità della terra in pura poesia commestibile.</p><p>L'alchimia della sfoglia richiede rigore: la traditione esige un uovo intero per ogni ettogrammo di farina, senza concessioni all'acqua o al sale, che ne comprometterebbero l'elasticità sotto i colpi del legno. Affidando questo antico rito alle pale costanti della tua Girmi con il programma IMPASTO, otterrai un panetto sodo, liscio e setoso, specchio di una maglia glutinica perfettamente tesa. È la base ideale per tagliare tagliatelle dorate, scrigni per tortellini o fogli leggeri per lasagne destinate a far sobbollire di gioia i commensali.</p>",
+        tipoDose: "fissa",
+        testoDose: "Proporzioni tradizionali per 4 commensali",
+        ingredientiFissi: [
+            { nome: "Farina di grano tenero Tipo 00 (o specifica per pasta)", quantita: "400 g" },
+            { nome: "Uova fresche intere (a temperatura ambiente)", quantita: "4 grandi (circa 240 g sgusciate)" }
+        ],
+        note: "<strong>Il segreto dell'Alchimista:</strong> Se l'impasto dovesse sembrare troppo bricioloso nei primi minuti del programma, non cedere alla tentazione di aggiungere acqua, ma un solo cucchiaio di tuorlo sbattuto. Una volta terminato il ciclo della macchina, estrai il panetto, avvolgilo nella pellicola e lascialo riposare per 30 minuti prima di stenderlo."
+    },
+    {
+        id: "pane_segale",
+        immagine: "pane_di_segale_nordico.jpg",
+        titolo: "Pane di Segale Nordico",
+        categoria: "europei",
+        programma: "3. INTEGRALE",
+        doratura: "SCURO",
+        storia: "<p>Un pane compatto, scuro e aromatico come nelle terre del nord, dove il vento soffia forte tra i boschi di conifere e le mattine sono avvolte dalla bruma. Il Pane di Segale Nordico porta in tavola una tradizione antica, fatta di sapori intensi, rustici e genuini che sanno di terra e di focolare acceso.</p><p>La farina di segale, storicamente amata nei climi freddi per la sua straordinaria resistenza, dona a questo pane una consistenza densa, umida e una fragranza inconfondibile che si conserva fresca per molti giorni. Utilizzando il programma INTEGRALE della tua macchina, permetterai alle fibre pesanti di idratarsi correttamente e di sviluppare quel bouquet aromatico unico. È il compagno perfetto per accogliere un velo di burro salato, del salmone affumicato, o per accompagnare zuppe calde e stufati invernali.</p>",        dosiBase: { acqua: 310, farine: { "Segale Integrale": 200, "Tipo 0": 300 }, sale: 2, zucchero: 1, lievito: 6 },
+        isBrioche: false,
+        note: ""
+    },
+    {
+        id: "pane_rustico_olive",
+        immagine: "pane_rustico_oliverosmarino.jpg",
+        titolo: "Pane Rustico alle Olive e Rosmarino",
+        categoria: "sfiziosi",
+        programma: "2. Francese", // Allineato perfettamente al tuo menu dei 19 segreti!
+        doratura: "MEDIO",
+        storia: "<p>Sotto il sole che batte forte sulle pietre dei muretti a secco, dove l'aria sa di sale, di macchia mediterranea e di terra arsa, nasce l'ispirazione per questo impasto. Il Pane Rustico alle Olive e Rosmarino è un vero e proprio viaggio sensoriale tra i sentori e i profumi caldi dell'estate italiana.</p><p>La combinazione della farina Tipo 1 con la Semola Rimacinata crea una crosta croccante e dorata dal colore dorato, che racchiude una mollica soffice e profumata. Durante la cottura con il programma Francese, gli oli essenziali del rosmarino si sprigioneranno nell'aria della cucina, anticipando la sorpresa delle olive nere che incontrerai ad ogni morso. È il pane ideale da servire durante un aperitivo all'aperto, da accompagnare a un tagliere di salumi o semplicemente da gustare da solo, ancora tiepido, per riscoprire il sapore della condivisione.</p>",
+        dosiBase: { acqua: 290, farine: { "Tipo 1": 250, "Semola Rimacinata": 210 }, sale: 2, zucchero: 1, lievito: 6 },
+        isBrioche: false,
+        // 🌟 Spostiamo le olive qui: ora cambieranno peso dinamicamente (500g / 750g / 1000g)!
+        ingredientiExtra: [
+            { nome: "Olive Nere (ben sgocciolate e tagliate a rondelle)", qtaBase: 75 }
+        ],
+        // Le note restano pulite, solo per il rosmarino che non ha bisogno di variazioni matematiche
+        note: "✨ <strong>L'Essenza Mediterranea:</strong> Tritate finemente gli aghi di 1 rametto di Rosmarino fresco e inseritelo nel 'Mantello' insieme alle farine fin dall'inizio. Le Olive Nere verranno calcolate automaticamente dal sistema qui sopra e andranno inserite solo al segnale acustico (i 'bip' della macchina)."
+    },
+    {
+        id: "pancarre_toast",
+        immagine: "pan_carre.jpg",  
+        titolo: "Il Pancarrè Soffice da Toast",
+        categoria: "colazioni",
+        programma: "6. SANDWICH",
+        doratura: "CHIARO",
+        storia: "<p>Nelle cucine avvolte dalla nebbia del mattino, quando il mondo fuori corre e dentro casa si cerca un attimo di pace, una consistenza eterea e leggera è pensata appositamente per rendere perfetto il momento del tostapane. Il Pancarrè Soffice è il re indiscusso delle colazioni e delle merende più golose, studiato per offrire fette dalla geometria perfetta e dalla morbidezza indimenticabile.</p><p>Grazie al programma SANDWICH della tua Girmi, l'impasto viene coccolato con tempi di lievitazione e temperature specifiche che evitano la formazione di una crosta troppo spessa o dura. Il segreto di questa nuvola risiede nel latte e nel burro morbido, che mantengono la mollica straordinariamente idratata, elastica e vellutata. Che sia farcito con prosciutto e formaggio filante per un toast classico, o spalmato di crema alle nocciole per una dolce coccola, saprà regalarti un morso soffice che profuma di cose semplici e buone.</p>",        dosiBase: { latte: 280, farina: 480, burro: 35, sale: 1.5, zucchero: 2, lievito: 5, uova: 0 },
+        tipoFarina: "Farina Tipo 00",
+        isBrioche: true,
+        note: "<strong>Consiglio dell'Alchimista:</strong> Il burro deve essere <em>morbido a pomata</em>. Fai raffreddare il pancarrè avvolto in un canovaccio prima di affettarlo."
+    },
+    {
+        id: "pizza_teglia",
+        immagine: "pizza_in_teglia.jpg",
+        titolo: "La Verace in Teglia (Base Pizza)",
+        categoria: "impasti",
+        programma: "10. IMPASTO PIZZA",
+        doratura: "MEDIO",
+        storia: "<p>Nelle sere in cui la casa si riempie di voci, risate e del calore degli affetti più cari, c'è un rito che unisce tutti attorno alla tavola: la preparazione della pizza. La Verace in Teglia è la celebrazione della convivialità italiana, una base stesa ad arte che promette di trasformare ingredienti semplici in un capolavoro di croccantezza e leggerezza.</p><p>Questo programma unisce la forza delle pale a una camera calda ideale, coccolando la massa per sviluppare una struttura che, in cottura, diventerà alveolata e digeribile. L'idratazione generosa e il tocco dell'olio d'oliva nell'impasto creano il connubio perfetto: un fondo incredibilmente friabile e un cuore soffice come una nuvola, pronto ad accogliere il rosso vivo del pomodoro e il bianco filante della mozzarella.</p><p>Anche se la macchina da pane si fermerà prima della cottura, il suo lavoro sarà stato fondamentale per gettare le basi di una stesura perfetta, dove le bolle d'aria intrappolate nel glutine esploderanno nel calore del tuo forno di casa, regalando il profumo inconfondibile delle migliori pizzerie artigianali.</p>",storia: "<p>Nelle sere in cui la casa si riempie di voci... il programma unisce la forza delle pale a una camera calda.</p>",
+        dosiBase: { acqua: 300, farina: 500, sale: 2.5, zucchero: 1, lievito: 5 },
+        tipoFarina: "Farina Tipo 0 (o Specifica per Pizza)",
+        isBrioche: false,
+        note: "<strong>Ingredienti Speciali da aggiungere subito:</strong><br>• 2 cucchiai di Olio Extravergine d'Oliva (fondamentali nella vaschetta insieme all'acqua per dare elasticità e croccantezza).<br><br><strong>Guida alla Stesura e Riposo:</strong><br>1. <strong>Estrazione:</strong> Al segnale di fine programma, ungiti leggermente le mani con dell'olio ed estrai la massa (sarà soffice e idratata).<br>2. <strong>Stesura senza stress:</strong> Ungi generosamente la teglia da forno. Posiziona l'impasto al centro e allargalo delicatamente usando <em>solo i polpastrelli</em>, spingendo i gas di lievitazione dal centro verso i bordi. Se l'impasto oppone resistenza e tende a ritirarsi, fermati, coprilo e lascialo rilassare per 5 minuti prima di continuare.<br>3. <strong>Il Secondo Riposo:</strong> Una volta steso su tutta la superficie, lascia riposare l'impasto nella teglia per 20-30 minuti in un luogo tiepido (es. il forno spento con la luce accesa), coperto da un canovaccio umido o da pellicola trasparente per non far seccare la superficie.<br><br><strong>Segreti per il Condimento e la Cottura:</strong><br>4. <strong>L'ordine degli ingredienti:</strong> Condisci la passata di pomodoro a parte con olio, sale e origano. Distribuiscila sulla base lasciando un centimetro di bordo libero. <em>Non mettere subito la mozzarella!</em><br>5. <strong>Fase 1 (La Base Croccante):</strong> Preriscalda il forno di casa alla massima temperatura (220-250°C) in modalità statica. Inforna la teglia direttamente sul **fondo del forno** per i primi 10 minuti. Questo shock termico farà spingere la lievitazione dal basso e renderà la base super croccante.<br>6. <strong>Fase 2 (Il Completamento):</strong> Sforna un momento la teglia, sposta la pizza sul ripiano centrale, distribuisci la mozzarella a cubetti (avendo cura di strizzarla bene prima per non farle rilasciare acqua) e gli altri ingredienti. Cuoci per altri 5-7 minuti fino a doratura."
+    },
+    {
+        id: "plumcake_yogurt",
+        immagine: "foto_plumcake.jpg",
+        titolo: "Plumcake Soffice allo Yogurt",
+        categoria: "colazioni", 
+        programma: "18. TORTA", // <--- Corretto secondo i 19 Segreti!
+        doratura: "CHIARO",
+        storia: "<p>Nelle nebbiose mattine d'inizio Novecento, le lacrime di pioggia sui vetri venivano evaporate dal calore di un dolce semplice e rassicurante, poggiato sul tavolo di legno della cucina. Il Plumcake allo Yogurt è l'aristocratico della semplicità: una nuvola d'oro dalla consistenza umida e vellutata, nata per essere tuffata nel tè fumante o nel caffellatte della prima aurora.</p><p>La magia di questa preparazione risiede interamente nell'incontro tra la delicatezza dello yogurt — che dona una meraviglia di morbidezza persistente per giorni — e il profumo ancestrale della scorza di limone grattugiata al momento. Affidando i componenti alle pale rotanti della tua Girmi con il programma dedicato alle TORTE, i grassi e gli zuccheri si monteranno in un'emulsione perfetta prima che il calore costante crei la classica e rassicurante spaccatura sulla superficie. È il custode dei risvegli lenti, un invito a rallentare il tempo un boccone alla volta.</p>",
+        tipoDose: "fissa",
+        testoDose: "Dose standard per uno stampo da Plumcake",
+        ingredientiFissi: [
+            { nome: "Farina Tipo 00", quantita: "250 g" },
+            { nome: "Yogurt intero naturale", quantita: "125 g (1 vasetto)" },
+            { nome: "Zucchero semolato", quantita: "150 g" },
+            { nome: "Olio di semi di girasole", quantita: "80 ml" },
+            { nome: "Uova intere medie", quantita: "3" },
+            { nome: "Lievito in polvere per dolci", quantita: "1 bustina (16 g)" },
+            { nome: "Scorza di limone grattugiata e sale", quantita: "q.b." }
+        ],
+        note: "<strong>Sequenza Alchemica d'Inserimento:</strong> Per evitare grumi di farina sul fondo, versa nel cestello prima tutti i liquidi: le uova leggermente sbattute, l'olio e lo yogurt. Copri interamente la superficie liquida prima con lo zucchero e poi con la farina setacciata. Crea infine una piccola conca nella farina e deponi lì il lievito per dolci, assicurandoti che non tocchi i liquidi sottostanti fino all'avvio della macchina."
+    },
+    {
+        id: "confettura_arance_miele",
+        immagine: "foto_confettura.jpg", 
+        titolo: "Confettura d'Arance e Miele",
+        categoria: "colazioni", 
+        programma: "17. MARMELLATA",
+        doratura: "-",
+        storia: "<p>Nelle dispense delle vecchie dimore di campagna, i barattoli di vetro custodivano l'oro del sole invernale per goderne nelle calde mattine d'estate. Questa confettura è un omaggio a quei sapori densi e sinceri: l'abbraccio agrodolce delle arance mature che incontra la dolcezza profonda e aromatica del miele di melata o di castagno.</p><p>Mentre il programma MARMELLATA della tua Girmi governa il calore e muove le pale con moto lento e costante, i profumi degli agrumi si liberano nell'aria della cucina, evocando i mercati d'altri tempi. Non c'è bisogno di pectina commerciale; l'alchimia si compie grazie alla pazienza della macchina e alla naturale acidità del limone, che trasforma i frutti in una consistenza vellutata, screziata dalle scorzette dorate. È il nettare perfetto da spalmare sul pane caldo o per farcire una crostata rustica.</p>",
+        tipoDose: "fissa",
+        testoDose: "Dose calibrata per circa 2 barattoli medi (500g totali)",
+        ingredientiFissi: [
+            { nome: "Arance biologiche (polpa pulita, al netto degli scarti)", quantita: "500 g" },
+            { nome: "Scorza di arancia (tagliata a listarelle sottilissime)", quantita: "di 1 arancia" },
+            { nome: "Zucchero di canna", quantita: "200 g" },
+            { nome: "Miele (aromatico, come melata, castagno o arancio)", quantita: "100 g" },
+            { nome: "Succo di limone filtrato", quantita: "di 1/2 limone" }
+        ],
+        note: "<strong>Sequenza Alchemica e Regola di Sicurezza:</strong> Pelate le arance a vivo, eliminate i filamenti bianchi amari e tagliate la polpa a piccoli pezzi. Inserite nel cestello la polpa, le listarelle di scorza, lo zucchero, il miele e il succo di limone. Avviate il programma.<br><br>⚠️ <strong>Nota del Fornaio:</strong> Questa dose da 500g di frutta è un limite di sicurezza tassativo. Durante l'ora e mezza di cottura, gli zuccheri bollono accalorati creando una schiuma alta: una quantità maggiore rischierebbe di strabordare oltre l'orlo del secchiello, aggredendo le resistenze elettriche sottostanti. Lasciate l'oblò rigorosamente chiuso per evitare schizzi ustionanti e non estraete il recesso fino al segnale della macchina."
+    },
+    {
+        id: "torta_mele_cannella",
+        immagine: "foto_torta_mele.jpg", 
+        titolo: "Torta di Mele e Cannella",
+        categoria: "colazioni", // Perfetta per arricchire la sezione dei risvegli dolci
+        programma: "18. TORTA",
+        doratura: "MEDIO",
+        storia: "<p>Se il conforto avesse un profumo, sarebbe senza dubbio quello delle mele che si abbandonano alla carezza della cannella dentro un forno caldo. Questa torta evoca i ricettari scritti a mano con l'inchiostro sbiadito, le cucine di campagna dove il tempo era scandito dal ticchettio del pendolo e le mele venivano sbucciate in un unico, lungo nastro a spirale.</p><p>La macchina del pane compie qui un piccolo miracolo di pasticceria rustica: mentre le pale amalgamano delicatamente l'impasto, il calore costante e racchiuso dello stampo metallico sigilla l'umidità dei frutti, fondendoli con la mollica in un abbraccio morbido e speziato. Non è una torta che cerca l'altezza geometrica, ma la ricchezza del cuore: ogni fetta racchiude scaglie dorate e note ambrate che curano la malinconia e trasformano una semplice colazione in un rituale d'altri tempi.</p>",
+        tipoDose: "fissa",
+        testoDose: "Dose standard per lo stampo della Girmi",
+        ingredientiFissi: [
+            { nome: "Farina Tipo 00", quantita: "200 g" },
+            { nome: "Mele (preferibilmente Renette o Golden)", quantita: "2 medie (circa 300 g pulite)" },
+            { nome: "Zucchero semolato", quantita: "120 g" },
+            { nome: "Burro fuso (lasciato intiepidire)", quantita: "70 g" },
+            { nome: "Uova intere medie", quantita: "2" },
+            { nome: "Latte intero a temperatura ambiente", quantita: "50 ml" },
+            { nome: "Lievito in polvere per dolci", quantita: "1 bustina (16 g)" },
+            { nome: "Cannella in polvere e un pizzico di sale", quantita: "1 cucchiaino raso (o a piacere)" }
+        ],
+        note: "<strong>Sequenza Alchemica e Disposizione delle Mele:</strong> Sbucciate le mele: tagliatene una a cubetti piccolissimi e l'altra a fettine sottili. Versate sul fondo del cestello i liquidi (uova sbattute, burro fuso, latte), poi coprite con lo zucchero, la farina, la cannella e i cubetti piccoli di mela. Create una conca nella farina e deponetevi il lievito.<br><br>⏱️ <strong>Il Segreto dell'Alchimista:</strong> Avviate il programma 18. Durante i primi 10-15 minuti di impasto, aiutatevi con una spatola di silicone per raccogliere la farina dagli angoli. Appena la macchina smette di mescolare e inizia la fase di lievitazione/cottura (sentirete le pale fermarsi definitivamente), aprite l'oblò e disponete rapidamente le fettine di mela rimaste sulla superficie, spolverizzandole con un pizzico di zucchero prima che il calore le sigilli."
+    },
+    {
+        id: "pane_cafone_napoletano",
+        immagine: "foto_pane_cafone.jpg", 
+        titolo: "Pane Cafone Napoletano",
+        categoria: "comuni", // Controlla se la tua categoria si chiama "pani_classici" o "comuni" come il Pane di Campagna!
+        programma: "2. FRANCESE",
+        doratura: "SCURO",
+        storia: "<p>All'ombra del Vesuvio, il pane non è un semplice contorno, ma un monumento alla pazienza e alla terra. Il Pane Cafone evoca le antiche mattine nei vicoli di Napoli, l'odore di legna che arde nei forni di pietra e il suono sordo della crosta battuta con le nocche dal fornaio per verificarne la cottura perfetta.</p><p>La sua alchimia richiede una farina forte e un'idratazione generosa, che spinge la mollica a creare grandi occhiature irregolari, capaci di trattenere l'oro del re dei sughi: il ragù della domenica. Affidato al programma Francese della tua Girmi e impostato sulla doratura più fiera, la macchina simulerà la spinta calore dei vecchi forni campani, regalandoti una pagnotta dalla scorza bruna, croccante e profumata, scrigno di una mollica ancestrale e squisitamente tenace.</p>",
+        // Usiamo le dosi base calibrate sui 500g di farina per attivare il calcolatore!
+        // Riportato a 2 cucchiaini come il pane di campagna per non far impazzire il calcolatore!
+        dosiBase: { acqua: 325, farina: 500, sale: 2, zucchero: 1, lievito: 7 }, 
+        tipoFarina: "Farina Tipo 0 (forte, per pane)",
+        isBrioche: false,
+        note: ""
+    },
+    {
+        id: "pane_toscano_sciocco",
+        immagine: "foto_pane_toscano.jpg", 
+        titolo: "Pane Toscano Sciocco (Senza Sale)",
+        categoria: "comuni", // Apparirà gloriosamente sotto la voce PANI COMUNI
+        programma: "1. BASE",
+        doratura: "MEDIO",
+        storia: "<p>Nelle terre di Toscana, il pane non cerca il plauso della sapidità, ma si fa umile servitore dei sapori che lo circondano. Il Pane Sciocco – termine che i toscani usano per dire 'privo di sale' – evoca i versi di Dante e le antiche contese medievali, quando le gabelle sul sale costrinsero i fornai a rimpastare la farina con la sola purezza dell'acqua sorgiva.</p><p>La mancanza di sale non è un difetto, ma un'alchimia precisa: accelera la lievitazione e dona alla mollica una morbidezza eterea e una consistenza compatta, racchiusa in una crosta chiara e croccante. È il compagno ancestrale nato per accogliere la sapidità fiera del prosciutto toscano, il carattere dei fegatini o, semplicemente, per tramutarsi in una zuppa di pane o in un filante crostone bagnato d'olio buono e strofinato d'aglio all'imbrunire.</p>",
+        // Il segreto chimico: zero sale e idratazione classica (60%) su 500g di farina base
+        dosiBase: { acqua: 300, farina: 500, sale: 0, zucchero: 1, lievito: 7 }, 
+        tipoFarina: "Farina Tipo 0 (oppure Tipo 1 per un tocco più rustico)",
+        isBrioche: false,
+        note: ""
+    },
+    {
+        id: "baguette_parigina",
+        immagine: "foto_baguette.jpg", 
+        titolo: "Baguette Parigina Home-made",
+        categoria: "europei", // Inserita trionfalmente sotto la voce PANI EUROPEI
+        programma: "2. FRANCESE",
+        doratura: "MEDIO",
+        storia: "<p>Passeggiare lungo la Senna alle prime luci dell'alba significa farsi avvolgere dal profumo inconfondibile delle <em>boulangerie</em> che sfornano senza sosta. La Baguette Parigina è un'opera d'arte scolpita nell'aria e nella farina: una silhouette slanciata che nasconde sotto una crosta dorata e fragrante una mollica leggerissima, quasi impalpabile, ricca di grandi occhiature irregolari.</p><p>Nata, secondo la leggenda, per permettere ai lavoratori del metrò di spezzare il pane senza coltello, la baguette richiede un'idratazione generosa e un lungo riposo. Sfruttando il ciclo Francese della tua Girmi, l'impasto beneficerà di tempi di lievitazione distesi, perfetti per permettere agli zuccheri della farina di caramellare dolcemente in cottura. Il risultato sarà un filone dal profumo ancestrale, pronto a cantare sotto le dita e a farsi farcire con un velo di ottimo burro salato e prosciutto parigino.</p>",
+        // Proporzioni francesi classiche: idratazione al 62-63% e 2 cucchiaini rasati di sale
+        dosiBase: { acqua: 315, farina: 500, sale: 2, zucchero: 1, lievito: 7 }, 
+        tipoFarina: "Farina Tipo 0 (o specifica per Baguette, con una buona forza)",
+        isBrioche: false,
+        note: "" // Lasciato vuoto per far agire i tuoi automatismi grafici senza sdoppiamenti!
+    },
+    {
+        id: "soda_bread_irlandese",
+        immagine: "foto_soda_bread.jpg", 
+        titolo: "Soda Bread Irlandese (Pane al Bicarbonato)",
+        categoria: "europei", 
+        programma: "18. Torta", 
+        doratura: "MEDIO",
+        storia: "<p>Nelle sere nebbiose d'Irlanda, quando il vento dell'Atlantico sferza le scogliere, le cucine si scaldano attorno al fuoco di torba. È qui che nasce il Soda Bread, il pane della sussistenza e dell'ingegno contadino. In una terra dove il grano era debole e il lievito di birra un lusso raro, i fornai d'un tempo scoprirono che un pizzico di polvere bianca – il bicarbonato – accarezzato dall'acidità del latte cagliato, poteva far compiere alla farina un miracolo istantaneo.</p><p>Tradizionalmente segnato con una profonda croce sul dorso per scacciare gli spiriti maligni, questo pane non conosce l'attesa della lievitazione biologica. Affidato al ciclo continuo del programma Torta della tua Girmi, si trasforma in una pagnotta fitta, profumata e squisitamente friabile, simile a uno scone gigante. È il compagno perfetto per essere tagliato a fette spesse, spalmato generosamente di burro salato o inzuppato in una calda zuppa invernale.</p>",
+        dosiBase: { acqua: 340, farina: 500, sale: 2, zucchero: 1, lievito: 7 }, 
+        tipoFarina: "Farina Tipo 00 (oppure metà Integrale)", 
+        isBrioche: false,
+        // Sostituzioni chirurgiche lette dal nuovo codice
+        etichettaLiquido: "Latticello (latte intero + un cucchiaio di limone fatto riposare 10 min)",
+        etichettaLievito: "Bicarbonato di Sodio",
+        note: "" // Lasciato vuoto per eliminare definitivamente ogni sdoppiamento grafico!
+    },
+    {
+        id: "pane_shokupan_giapponese",
+        immagine: "foto_shokupan.jpg", 
+        titolo: "Pane Shokupan Giapponese al Latte",
+        categoria: "mondo", // Trionfale debutto nella sezione PANI DAL MONDO!
+        programma: "6. Sandwich", // Perfetto per ottenere la tipica mollica fittissima ed elastica
+        doratura: "CHIARO", // Tradizionalmente lo Shokupan deve avere una crosta sottile e chiarissima
+        storia: "<p>Nelle mattine silenziose di Tokyo, l'aroma che si sprigiona dalle <em>bakery</em> di Ginza è dolce, avvolgente e rassicurante. È il profumo dello Shokupan, il pane al latte che ha ridefinito il concetto stesso di morbidezza nel mondo. Non un semplice pane in cassetta, ma una nuvola dorata capace di sfaldarsi in filamenti soffici come seta, grazie a un'idratazione ricca e alla presenza del burro.</p><p>La consistenza unica dello Shokupan, quasi eterea ma straordinariamente elastica, lo rende la base perfetta per i celebri <em>Sando</em> giapponesi, farciti con frutta fresca e panna o con la classica frittata dolce. Affidato al programma Sandwich della tua Girmi e impostato sulla doratura più chiara per preservare la delicatezza della sua pelle, questo impasto si trasformerà in un lingotto candido e profumatissimo, scrigno di una mollica ancestrale, dolce e incredibilmente soffice.</p>",
+        // Utilizziamo la struttura delle ricette ricche (isBrioche: true)
+        dosiBase: { 
+            latte: 290, // Sostituisce interamente l'acqua per una morbidezza strutturale
+            uova: 1, // 1 uovo intero (medio) per legare i grassi e dare elasticità
+            farina: 500, // Farina forte (ideale Manitoba o Tipo 0 per reggere i grassi)
+            sale: 1.5, // Bilanciamento delicato
+            zucchero: 3, // 3 cucchiai grandi (lo Shokupan ha una nota dolciastra tipica)
+            burro: 40, // 40g di burro morbido che le pale incorporeranno durante il ciclo
+            lievito: 7 
+        }, 
+        tipoFarina: "Farina Tipo 0 Forte (o Manitoba)", 
+        isBrioche: true, // Attiva la formattazione dei liquidi ricchi, del burro e dei cucchiai di zucchero!
+        note: "" // Nessun doppione, pulizia assoluta
+    },
+    {
+        id: "pane_noci_gorgonzola",
+        immagine: "foto_pane_noci_gorgonzola.jpg", 
+        titolo: "Pane alle Noci e Gorgonzola",
+        categoria: "sfiziosi", 
+        programma: "1. Normale", 
+        doratura: "MEDIO",
+        storia: "<p>Nelle antiche osterie di campagna, dove il tempo sembra scorrere più lento, l'incontro tra il calore del pane, l'abbraccio cremoso del formaggio e la nota ancestrale della frutta secca ha sempre rappresentato il ristoro supremo. Questo Pane alle Noci e Gorgonzola racchiude in sé l'essenza dell'autunno e della convivialità fiera.</p><p>La magia di questa pagnotta risiede nel contrasto: la mollica soffice e profumata viene interrotta dal morso croccante dei gherigli di noce, mentre il gorgonzola, fondendosi dolcemente durante la cottura, crea delle venature saporite, umide e irresistibilmente aromatiche. Servito tiepido, magari accompagnato da un velo di miele di castagno o da un calice di vino rosso strutturato, trasformerà la tua tavola in un rifugio di sapori intensi e indimenticabili.</p>",
+        dosiBase: { acqua: 310, farina: 500, sale: 1.5, zucchero: 1, lievito: 7 }, 
+        tipoFarina: "Farina Tipo 0 (o metà Tipo 0 e metà Tipo 1 per un tocco più rustico)",
+        isBrioche: false,
+        // 🌟 Spostiamo qui i pesi base: ora scaleranno alla perfezione tra 500g, 750g e 1000g!
+        ingredientiExtra: [
+            { nome: "Gherigli di Noce (tritati grossolanamente)", qtaBase: 70 },
+            { nome: "Gorgonzola a cubetti (freddo di frigorifero)", qtaBase: 80 }
+        ],
+        // Note purely operative, zero numeri ingannevoli per l'utente
+        note: "✨ <strong>Il Segreto degli Alchimisti:</strong> Gli ingredienti speciali mostrati qui sopra verranno ricalcolati in base al peso scelto. Attendete il segnale acustico (i 'bip' della macchina verso la fine dell'impasto) per calarli nel cestello, così che il formaggio crei magnifiche venature filanti senza sciogliersi nell'impasto primordiale."
+    },
+   {
+        id: "pane_curcuma_girasole",
+        immagine: "foto_pane_curcuma.jpg", 
+        titolo: "Pane alla Curcuma e Semi di Girasole",
+        categoria: "sfiziosi", 
+        programma: "1. Normale", 
+        doratura: "MEDIO",
+        storia: "<p>Un tempo le spezie erano considerate merci preziose quanto l'oro, scambiate lungo rotte carovaniere sospese tra deserto e mare. Questo Pane alla Curcuma e Semi di Girasole porta in tavola la magia di quei viaggi, tingendo la mollica di un giallo solare, caldo e vibrante, che cattura lo sguardo ancor prima del palato.</p><p>La curcuma dona alla pagnotta una nota terrosa, delicatamente speziata e avvolgente, che si sposa divinamente con il sapore dolce e tostato dei semi di girasole. Tagliato a fette, questo pane dorato sembra racchiudere la luce del mattino ed è lo sfondo ideale per accogliere formaggi freschi spalmabili, un velo di salmone affumicato o, semplicemente, per dare un tocco di colore e vitalità ai pranzi di tutti i giorni.</p>",
+        dosiBase: { acqua: 315, farina: 500, sale: 1.5, zucchero: 1, lievito: 7 }, 
+        tipoFarina: "Farina Tipo 0 (ottima anche la Tipo 1 per un tocco più rustico)",
+        isBrioche: false,
+        // 🌟 ECCO LA MAGIA: Gestiamo sia la curcuma iniziale che i semi al BIP!
+        ingredientiExtra: [
+            { nome: "Curcuma in polvere", qtaBase: 2, unita: "cucchiaini", momento: "Nel Mantello (dall'inizio)" },
+            { nome: "Semi di Girasole", qtaBase: 40 } // Senza parametri extra usa i default: "g" e "Al segnale acustico (BIP)"
+        ],
+        // Nota totalmente descrittiva, zero possibilità di errore
+        note: "✨ <strong>La Formula dell'Oro:</strong> Gli ingredienti speciali cambieranno dose in base al peso scelto. Unite la polvere di curcuma alla farina ancor prima di avviare il ciclo, mentre i semi di girasole andranno aggiunti solamente quando la macchina emetterà i suoi segnali sonori."
+    },
+    {
+        id: "pan_de_keleba_dolce",
+        immagine: "foto_pan_keleba.jpg", 
+        titolo: "Pan de Keleba Dolce all'Uvetta",
+        categoria: "dolci", 
+        programma: "5. Brioche", 
+        doratura: "MEDIO",
+        storia: "<p>Il Pan de Keleba evoca storie di porti lontani, spezie portate dal vento e dolcezze nate dall'abbraccio tra culture diverse. Questo pane dolce, dalla mollica densa, ricca e generosa, è un vero e proprio comfort food d'altri tempi, capace di trasformare una semplice colazione in un rituale festoso.</p><p>Arricchito con una cascata di uvetta sultanina che dona picchi di dolcezza naturale a ogni morso, e profumato a scelta con un pizzico di cannella o scorza d'arancia, il Keleba sprigiona il meglio di sé quando viene dorato a puntino. Tagliato a fette spesse, è perfetto da gustare al naturale o leggermente tostato, lasciando che il calore risvegli gli aromi burrosi e fruttati racchiusi nel suo cuore candido.</p>",
+        // 🌟 Usiamo 'acqua' per i calcoli e attiviamo il cambio nome magico!
+        dosiBase: { acqua: 280, farina: 500, sale: 1, zucchero: 4, lievito: 7 }, 
+        etichettaLiquido: "Latte intero", // Forza il motore a stampare "Latte intero" al posto di Acqua!
+        tipoFarina: "Farina Tipo 0 (oppure metà Tipo 00 e metà Manitoba)", 
+        isBrioche: false,
+        ingredientiExtra: [
+            { nome: "Burro morbido a pomata", qtaBase: 50, momento: "Nel Mantello (dall'inizio)" },
+            { nome: "Uvetta Sultanina (pesata da secca, ammolata e strizzata)", qtaBase: 100 }
+        ],
+        note: "✨ <strong>Il Segreto del Fornaio:</strong> Prima di avviare il programma, mettete l'uvetta in ammollo in acqua tiepida per 15 minutes, poi strizzatela benissimo e infarinatela leggermente prima di aggiungerla. Il burro deve essere molto morbido, a temperatura ambiente, inserito nel cestello insieme al latte e alla farina."
+    },
+    {
+        id: "impasto_focaccia_pugliese",
+        immagine: "foto_focaccia_pugliese.jpg", 
+        titolo: "Impasto Focaccia Pugliese Tradizionale",
+        categoria: "impasti", // Inserito nella sezione degli Impasti solo lavorati dalla macchina
+        programma: "10. Impasto Pizza", // Sfrutta la forza e la temperatura di questo ciclo specifico
+        doratura: "MEDIO",
+        storia: "<p>Nelle storiche panetterie di Bari e di tutta la Puglia, il profumo della focaccia appena sfornata è un richiamo ancestrale a cui è impossibile resistere. Questo impasto racchiude la sapienza di una tradizione che vuole la focaccia alta, soffice all'interno, dorata e irresistibilmente croccante sui bordi e sul fondo, unta al punto giusto di ottimo olio d'oliva.</p><p>Il vero segreto che i vecchi fornai si tramandano da generazioni risiede nell'introduzione della patata lessa nell'impasto: un tocco di pura alchimia che dona alla mollica una morbidezza e un'umidità uniche, capaci di mantenersi intatte per ore. Una volta completato il ciclo nella tua Girmi, stendi l'impasto in una teglia generosamente oliata, affonda i polpastrelli nella massa e guarnisci con pomodorini spaccati a metà, origano selvatico e olive baresane prima di passarla al fuoco del forno tradizionale.</p>",
+        // Calibrata al millesimo: idratazione alta (70%) perfetta per la semola e la patata
+        dosiBase: { acqua: 350, farine: { "Semola Rimacinata": 300, "Tipo 0": 200 }, sale: 2.5, zucchero: 1, lievito: 7 }, 
+        isBrioche: false,
+        // Usiamo il motore avanzato per calcolare la patata in base al peso scelto!
+        ingredientiExtra: [
+            { nome: "Patata lessa (tiepida e schiacciata finemente)", qtaBase: 100, momento: "Nel Mantello (dall'inizio)" }
+        ],
+        note: "✨ <strong>Il Segreto di Puglia:</strong> Lessate la patata e schiacciatela perfettamente con lo schiacciapatate quando è ancora calda. Lasciatela intiepidire prima di inserirla nel cestello insieme alle farine e all'acqua. Al termine del programma 10, ungi abbondantemente una teglia tonda di ferro o alluminio, stendi l'impasto delicatamente senza sgonfiarlo, condisci e cuoci in forno statico alla massima temperatura (250°C) per circa 20 minuti."
+    },
+    {
+        id: "yogurt_bianco_cremoso",
+        immagine: "foto_yogurt_casa.jpg", 
+        titolo: "Yogurt Bianco Cremoso Fatto in Casa",
+        categoria: "colazioni", // O una categoria dedicata se preferisci
+        programma: "15. Yogurt", // Il ciclo a temperatura controllata per antonomasia
+        doratura: "MEDIO",
+        storia: "<p>La magia della fermentazione è antica quanto la civiltà stessa. Nelle culle della civiltà rurale, il latte veniva custodito al caldo affinché il tempo e microscopici alleati invisibili operassero una trasformazione miracolosa, convertendo il liquido in una crema densa, rinfrescante e nutriente.</p><p>Preparare lo yogurt in casa con la Girmi significa riscoprire questo ritmo lento e genuino. Senza conservanti, addensanti o zuccheri aggiunti, otterrai un prodotto purissimo, vellutato e dal sapore delicatamente acidulo. È la tela bianca perfetta per accogliere il tuo tocco alchemico: una pioggia di frutta fresca, un filo di miele dorato o una manciata di cereali croccanti per iniziare la giornata con l'energia della natura.</p>",
+        // Calibrato per il calcolo matematico: 1 litro di latte base (1000 ml) e 1 vasetto di yogurt (125g) come starter
+        dosiBase: { acqua: 1000, sale: 0, zucchero: 0, lievito: 125 }, 
+        // 🌟 Trucco Magico del Codice: Rinominiamo i componenti per azzerare l'effetto "Pane"
+        etichettaLiquido: "Latte Intero (UHT a temperatura ambiente o fresco precedentemente bollito)",
+        tipoFarina: "Nessuna Farina (Lasciare il cestello pulito, inserire solo i liquidi!)",
+        etichettaLievito: "Yogurt Bianco Naturale con Fermenti Vivi (lo 'Starter')",
+        unitaLievito: "g", // Cambia 'bustine/cucchiaini' in grammi per lo starter
+        isBrioche: false,
+        note: "✨ <strong>L'Alchimia dei Fermenti:</strong> Per questa ricetta NON si usa la pala impastatrice! Rimuovila dal perno. Versa lo yogurt starter nel cestello insieme a un goccio di latte e mescola delicatamente con un cucchiaio di plastica o legno fino a scioglierlo, poi unisci il resto del latte. Avvia il programma 15. Al termine (dopo circa 6-8 ore), trasferisci lo yogurt in vasetti di vetro e lascialo rassodare in frigorifero per almeno 4 ore prima di gustarlo."
+    },
+    {
+        id: "pane_campagna_semola",
+        immagine: "pane_classico_di_campagna.jpg",
+        titolo: "Pane di Campagna con Semola Antica",
+        categoria: "comuni",
+        programma: "1. BASE",
+        doratura: "MEDIO",
+        storia: "<p>Questa variante del pane di campagna celebra l'incontro tra la tradizione contadina e la forza della terra. L'introduzione della semola rimacinata di grano duro evoca i grandi pani del sud Italia, famosi per la loro straordinaria conservazione e per quel colore tipicamente dorato e solare che caratterizza la mollica.</p><p>Grazie alla semola, l'impasto è in grado di accogliere un'idratazione più elevata, trattenendo l'umidità in cottura per regalarti un pane dalla crosta croccante e dallo spessore importante, perfetto per essere abbrustolito sulla griglia o per fare da base a ricche bruschette estive condite con pomodoro fresco e basilico.</p>",
+        // Idratazione al 64% perfettamente bilanciata dal mix di farine nel Mantello
+        dosiBase: { acqua: 320, farine: { "Tipo 0": 300, "Semola Rimacinata": 200 }, sale: 1.5, zucchero: 1, lievito: 7 },
+        isBrioche: false,
+        note: "✨ <strong>Il Consiglio del Fornaio:</strong> La semola rimacinata assorbe l'acqua più lentamente rispetto alla farina bianca. Durante i primi minuti di impasto potresti vedere la massa più compatta, ma non aggiungere liquidi: il programma BASE darà alla macchina tutto il tempo necessario per creare una maglia glutinica spettacolare."
+    },
+   
+];
 
-        let pesoAttuale = 750;
-        let lievitoAttuale = 'secco';
+let pesoAttuale = 750;
+let lievitoAttuale = 'secco';
 
         function vaiAllaHome() {
             document.getElementById('app-container').style.backgroundImage = "url('home_forno.jpg')";
@@ -386,7 +747,7 @@
             if(sezione === 'forno') {
                 box.innerHTML = `
                     <h2>Il Forno</h2>
-                    <p>Questo taccuino non è un semplice compendio di pesi e misure, bensì il custode silenzioso di un'arte antica, un legame invisibile che stringe la nostra cucina al calore delle tradizioni più vere. Panificare, per noi, non significa semplicemente accostare ingredienti docili al comando di una macchina; significa stringere un patto di pazienza con il tempo, assecondare il respiro profondo del grano e accogliere il mistero della vita che si risveglia tra le mura domestiche.</p>
+                    <p>Questo taccuino non è un simple compendio di pesi e misure, bensì il custode silenzioso di un'arte antica, un legame invisibile che stringe la nostra cucina al calore delle tradizioni più vere. Panificare, per noi, non significa semplicemente accostare ingredienti docili al comando di una macchina; significa stringere un patto di pazienza con il tempo, assecondare il respiro profondo del grano e accogliere il mistero della vita che si risveglia tra le mura domestiche.</p>
                     <p>Ogni singola pagnotta che prende forma reca in sé il profumo dei mattini d'inverno, quando la casa è ancora immersa nel silenzio.</p>
                     <p class="nota-fornaio">Dedicato a Francesca e Mauro, affinché non smettano mai di ascoltare il canto del pane.</p>
                 `;
@@ -533,7 +894,18 @@
             databaseRicette.forEach((r, index) => {
                 if(r.categoria === catSlug) {
                     const numeroGlobale = index + 1;
-                    html += `<div class="cat-item" onclick="mostraDettaglioRicetta('${r.id}', ${numeroGlobale})"> N. ${numeroGlobale} - ${r.titolo}</div>`;
+                    if (r.categoria === catSlug) {
+            const numeroGlobale = index + 1;
+            
+            // Creiamo il link della foto solo se la ricetta ha un'immagine definita nel database
+            let linkFoto = '';
+            if (r.immagine) {
+                linkFoto = ` <span class="vedi-foto-btn" onclick="event.stopPropagation(); apriFotoSovrapposizione('${r.immagine}')">[ VEDI FOTO ]</span>`;
+            }
+
+            html += `<div class="cat-item" onclick="mostraDettaglioRicetta('${r.id}', ${numeroGlobale})">N. ${numeroGlobale} - ${r.titolo}${linkFoto}</div>`;
+            trovate++;
+        }
                     trovate++;
                 }
             });
@@ -543,52 +915,90 @@
             box.scrollTop = 0;
         }
 
-        /* MODIFICATA PER RENDERLA COMPLETAMENTE LETTERARIA E COINVOLGENTE */
-        function mostraDettaglioRicetta(idRicetta, numeroProgressivo) {
-            const ricetta = databaseRicette.find(r => r.id === idRicetta);
-            if(!ricetta) return;
+        /* MODIFICATA PER RENDERLA COMPLETAMENTE LETTERARIA, COINVOLGENTE E DINAMICA */
+/* MODIFICATA PER INSERIRE LE NOTE TRA INGREDIENTI E STORIA */
+function mostraDettaglioRicetta(idRicetta, numeroProgressivo) {
+    const ricetta = databaseRicette.find(r => r.id === idRicetta);
+    if(!ricetta) return;
 
-            const box = document.getElementById('scroll-box');
-            let html = `<div class="back-link" onclick="mostraListaCategoria('${ricetta.categoria}')">Torna all'elenco</div>`;
-            html += `<span class="numero-ricetta-tag">Ricetta N. ${numeroProgressivo}</span>`;
-            html += `<h2 id="ricetta-titolo" style="margin-top:0;">${ricetta.titolo}</h2>`;
-            
-            html += `
-                <div class="interact-bar">
-                    <span class="interact-label">Peso:</span>
-                    <div class="btn-group">
-                        <button class="selector-btn ${pesoAttuale===500?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 500)">500g</button>
-                        <button class="selector-btn ${pesoAttuale===750?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 750)">750g</button>
-                        <button class="selector-btn ${pesoAttuale===1000?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 1000)">1000g</button>
-                    </div>
+    const box = document.getElementById('scroll-box');
+    let html = `<div class="back-link" onclick="mostraListaCategoria('${ricetta.categoria}')">Torna all'elenco</div>`;
+    html += `<span class="numero-ricetta-tag">Ricetta N. ${numeroProgressivo}</span>`;
+    html += `<h2 id="ricetta-titolo" style="margin-top:0;">${ricetta.titolo}</h2>`;
+    
+    // --- SEZIONE DINAMICA: PANE (CALCOLATORE) vs EXTRA (DOSE FISSA) ---
+    if (ricetta.tipoDose === 'fissa') {
+        html += `
+            <div class="interact-bar" style="justify-content: center; font-style: italic; color: #8c6239; border-bottom: 1px dashed #c2b296; padding-bottom: 10px;">
+                <span>📜 ${ricetta.testoDose || "Proporzioni fisse della tradizione"}</span>
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="interact-bar">
+                <span class="interact-label">Peso:</span>
+                <div class="btn-group">
+                    <button class="selector-btn ${pesoAttuale===500?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 500)">500g</button>
+                    <button class="selector-btn ${pesoAttuale===750?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 750)">750g</button>
+                    <button class="selector-btn ${pesoAttuale===1000?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'peso', 1000)">1000g</button>
                 </div>
-                <div class="interact-bar">
-                    <span class="interact-label">Lievito:</span>
-                    <div class="btn-group">
-                        <button class="selector-btn ${lievitoAttuale==='secco'?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'secco')">Secco</button>
-                        <button class="selector-btn ${lievitoAttuale==='fresco'?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'fresco')">Fresco</button>
-                        <button class="selector-btn ${lievitoAttuale==='madre'?'active':''}" onclick="shallowParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'madre')">Madre</button>
-                    </div>
+            </div>
+            <div class="interact-bar">
+                <span class="interact-label">Lievito:</span>
+                <div class="btn-group">
+                    <button class="selector-btn ${lievitoAttuale==='secco'?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'secco')">Secco</button>
+                    <button class="selector-btn ${lievitoAttuale==='fresco'?'active':''}" onclick="cambiaParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'fresco')">Fresco</button>
+                    <button class="selector-btn ${lievitoAttuale==='madre'?'active':''}" onclick="shallowParametroRicetta(this, '${idRicetta}', ${numeroProgressivo}, 'lievito', 'madre')">Madre</button>
                 </div>
-                
-                <a href="#" class="ancora-storia" onclick="saltaAStoria(event)">Leggi il procedimento romanzato</a>
+            </div>
+        `;
+    }
+    
+    // --- FINE SEZIONE DINAMICA ---
 
-                <div class="box-info-girmi">
-                    <strong>Impostazioni Girmi:</strong><br>
-                    Programma: ${ricetta.programma} | Doratura: ${ricetta.doratura}
-                </div>
+    html += `
+        <a href="#" class="ancora-storia" onclick="saltaAStoria(event)">Leggi il procedimento romanzato</a>
 
-                <h3>I Componenti dell'Alchimia</h3>
-                <ol id="lista-ingredienti-dinamica"></ol>
+        <div class="box-info-girmi">
+            <strong>Impostazioni Girmi:</strong><br>
+            Programma: ${ricetta.programma} | Doratura: ${ricetta.doratura}
+        </div>
 
-                <div class="racconto-sezione" id="sezione-storia">
-                    <h3>Il Racconto del Procedimento</h3>
-                    <div style="color: #4a2711;">${ricetta.storia}</div>
-                </div>
-            `;
-            box.innerHTML = html;
-            aggiornaDosiSchermo(ricetta);
-        }
+        <h3>I Componenti dell'Alchimia</h3>
+        <ol id="lista-ingredienti-dinamica"></ol>
+    `;
+
+    // 📜 INSERIMENTO DELLE NOTE SUBITO DOPO GLI INGREDIENTI
+    if (ricetta.note && ricetta.note.trim() !== "") {
+        html += `
+            <div class="box-note-alchimista" style="margin: 20px 0; padding: 15px; background: rgba(140, 98, 57, 0.08); border-left: 4px solid #8c6239; font-style: italic; color: #4a2711;">
+                ${ricetta.note}
+            </div>
+        `;
+    }
+
+    // 📚 A SEGUIRE, IL RACCONTO
+    html += `
+        <div class="racconto-sezione" id="sezione-storia">
+            <h3>Il Racconto del Procedimento</h3>
+            <div style="color: #4a2711;">${ricetta.storia}</div>
+        </div>
+    `;
+    
+    box.innerHTML = html;
+    
+    // Gestiamo il riempimento della lista ingredienti in base al tipo di ricetta
+    if (ricetta.tipoDose === 'fissa' && ricetta.ingredientiFissi) {
+        const listaUl = document.getElementById('lista-ingredienti-dinamica');
+        let ingHtml = '';
+        ricetta.ingredientiFissi.forEach(ing => {
+            ingHtml += `<li><strong>${ing.nome}</strong>: ${ing.quantita}</li>`;
+        });
+        listaUl.innerHTML = ingHtml;
+    } else {
+        aggiornaDosiSchermo(ricetta);
+    }
+}
 
         function cambiaParametroRicetta(btnEl, idRicetta, numeroProgressivo, tipo, valore) {
             if(tipo === 'peso') pesoAttuale = valore;
@@ -607,52 +1017,114 @@
             cambiaParametroRicetta(btnEl, idRicetta, numeroProgressivo, tipo, valore);
         }
 
-        /* */
-        function aggiornaDosiSchermo(ricetta) {
+         function arrotondaCucchiaino(valore) {
+    let arrotondato = Math.round(valore * 2) / 2;
+    return arrotondato % 1 === 0 ? arrotondato.toFixed(0) : arrotondato.toFixed(1);
+}    
+         function aggiornaDosiSchermo(ricetta) {
     let coeffPeso = 1.0;
     if(pesoAttuale === 500) coeffPeso = 0.66;
     if(pesoAttuale === 1000) coeffPeso = 1.33;
 
     let coeffLievito = 1.0; 
     let nomeLievito = "Lievito di Birra Secco"; 
-    let unitaLievito = "g";
-    if(lievitoAttuale === 'fresco') { coeffLievito = 3.0; nomeLievito = "Lievito di Birra Fresco"; }
-    else if(lievitoAttuale === 'madre') { coeffLievito = 3.5; nomeLievito = "Lievito Madre Secco disidratato"; }
-
-    const farinaFin = (ricetta.dosiBase.farina * coeffPeso).toFixed(0);
-    const saleFin = (ricetta.dosiBase.sale * coeffPeso).toFixed(1);
-    const zuccheroFin = (ricetta.dosiBase.zucchero * coeffPeso).toFixed(1);
-    const lievitoFin = (ricetta.dosiBase.lievito * coeffPeso * coeffLievito).toFixed(1);
+    let unitaLievito = ricetta.unitaLievito || "g"; // Supporta unità personalizzate per lo yogurt
+    
+    if(lievitoAttuale === 'fresco') { 
+        coeffLievito = 3.0; 
+        nomeLievito = "Lievito di Birra Fresco"; 
+    } else if(lievitoAttuale === 'madre') { 
+        coeffLievito = 3.5; 
+        nomeLievito = "Lievito Madre Secco disidratato"; 
+    }
 
     let htmlIngredienti = "";
 
     // Gestione dinamica degli ingredienti per ricette ricche (es. Pan Brioche)
     if(ricetta.isBrioche) {
-        const latteFin = (ricetta.dosiBase.latte * coeffPeso).toFixed(0);
-        const burroFin = (ricetta.dosiBase.burro * coeffPeso).toFixed(0);
+        const farinaFin = ricetta.dosiBase.farina ? (ricetta.dosiBase.farina * coeffPeso).toFixed(0) : 0;
+        const saleFin = ricetta.dosiBase.sale ? (ricetta.dosiBase.sale * coeffPeso).toFixed(1) : 0;
+        const zuccheroFin = ricetta.dosiBase.zucchero ? (ricetta.dosiBase.zucchero * coeffPeso).toFixed(1) : 0;
+        const lievitoFin = ricetta.dosiBase.lievito ? (ricetta.dosiBase.lievito * coeffPeso * coeffLievito).toFixed(1) : 0;
+        const latteFin = ricetta.dosiBase.latte ? (ricetta.dosiBase.latte * coeffPeso).toFixed(0) : 0;
+        const burroFin = ricetta.dosiBase.burro ? (ricetta.dosiBase.burro * coeffPeso).toFixed(0) : 0;
         
-        let uovaFin = ricetta.dosiBase.uova; 
-        if(pesoAttuale === 500) uovaFin = 1;
-        if(pesoAttuale === 1000) uovaFin = 3;
+        let uovaFin = ricetta.dosiBase.uova ? Math.round(ricetta.dosiBase.uova * coeffPeso) : 0;
+        
+        let testoLiquidi = `${latteFin} ml di Latte`;
+        if (uovaFin > 0) {
+            testoLiquidi += ` unito a ${uovaFin} Uovo/uova (da sbattere leggermente)`;
+        }
 
-        htmlIngredienti = `
-            <li><strong>I Liquidi e le Uova:</strong> ${latteFin} ml di Latte tiepido unito a ${uovaFin} Uovo/uova (da sbattere leggermente prima di versare).</li>
-            <li><strong>Il Mantello:</strong> ${farinaFin} g di ${ricetta.tipoFarina}.</li>
-            <li><strong>Angolo Opposto 1:</strong> ${saleFin} cucchiaino di Sale.</li>
-            <li><strong>Angolo Opposto 2:</strong> ${zuccheroFin} cucchiai grandi di Zucchero.</li>
-            <li><strong>Il Tocco Regale (Burro):</strong> ${burroFin} g di Burro morbido (da inserire a piccoli cubetti dopo i primi minuti di impasto).</li>
-            <li><strong>Nel Cratere Centrale:</strong> ${lievitoFin} ${unitaLievito} di ${nomeLievito} <em>(incolume, lontano dal sale!)</em>.</li>
-        `;
+        if (latteFin > 0) htmlIngredienti += `<li><strong>I Liquidi:</strong> ${testoLiquidi}</li>`;
+        if (farinaFin > 0) htmlIngredienti += `<li><strong>Il Mantello:</strong> ${farinaFin} g di ${ricetta.tipoFarina}.</li>`;
+        if (parseFloat(saleFin) > 0) htmlIngredienti += `<li><strong>Angolo Opposto 1:</strong> ${saleFin} cucchiaino di Sale.</li>`;
+        if (parseFloat(zuccheroFin) > 0) htmlIngredienti += `<li><strong>Angolo Opposto 2:</strong> ${zuccheroFin} cucchiai grandi di Zucchero.</li>`;
+        if (burroFin > 0) htmlIngredienti += `<li><strong>Il Tocco Regale (Burro):</strong> ${burroFin} g di Burro morbido (da inserire a piccoli cubetti dopo i primi minuti di impasto).</li>`;
+        if (parseFloat(lievitoFin) > 0) htmlIngredienti += `<li><strong>Nel Cratere Centrale:</strong> ${lievitoFin} ${unitaLievito} di ${nomeLievito} <em>(incolume, lontano dal sale!)</em>.</li>`;
+        
     } else {
-        // Sequenza classica per i pani standard
-        const acquaFin = (ricetta.dosiBase.acqua * coeffPeso).toFixed(0);
-        htmlIngredienti = `
-            <li><strong>Liquidi (sempre tiepidi):</strong> ${acquaFin} ml di Acqua.</li>
-            <li><strong>Il Mantello:</strong> ${farinaFin} g di ${ricetta.tipoFarina}.</li>
-            <li><strong>Angolo Opposto 1:</strong> ${saleFin} cucchiaino/i di Sale.</li>
-            <li><strong>Angolo Opposto 2:</strong> ${zuccheroFin} cucchaino/i di Zucchero o Miele.</li>
-            <li><strong>Nel Cratere Centrale:</strong> ${lievitoFin} ${unitaLievito} di ${nomeLievito} <em>(lontano dal sale!)</em>.</li>
-        `;
+        // Sequenza classica per i pani standard e ricette speciali (come lo Yogurt)
+        const testoLiquidoDinamico = ricetta.etichettaLiquido || "Acqua";
+        const testoLievitoDinamico = ricetta.etichettaLievito || nomeLievito;
+
+        // 1. LIQUIDI (appare solo se acqua/liquido base è definito e maggiore di 0)
+        if (ricetta.dosiBase.acqua && ricetta.dosiBase.acqua > 0) {
+            const acquaFin = (ricetta.dosiBase.acqua * coeffPeso).toFixed(0);
+            htmlIngredienti += `<li><strong>Liquidi (sempre tiepidi):</strong> ${acquaFin} ml di ${testoLiquidoDinamico}.</li>`;
+        }
+        
+        // 2. FARINE (Il Mantello)
+        if (ricetta.dosiBase.farine) {
+            for (let tipo in ricetta.dosiBase.farine) {
+                let qta = (ricetta.dosiBase.farine[tipo] * coeffPeso).toFixed(0);
+                if (parseInt(qta) > 0) {
+                    htmlIngredienti += `<li><strong>Il Mantello:</strong> ${qta} g di Farina ${tipo}.</li>`;
+                }
+            }
+        } else if (ricetta.dosiBase.farina && ricetta.dosiBase.farina > 0) {
+            const farinaFin = (ricetta.dosiBase.farina * coeffPeso).toFixed(0);
+            htmlIngredienti += `<li><strong>Il Mantello:</strong> ${farinaFin} g di ${ricetta.tipoFarina}.</li>`;
+        }
+
+        // 3. SALE
+        if (ricetta.dosiBase.sale && ricetta.dosiBase.sale > 0) {
+            const saleCalcolato = ricetta.dosiBase.sale * coeffPeso;
+            const saleFin = arrotondaCucchiaino(saleCalcolato);
+            htmlIngredienti += `<li><strong>Angolo Opposto 1:</strong> ${saleFin} cucchiaino/i di Sale.</li>`;
+        }
+
+        // 4. ZUCCHERO
+        if (ricetta.dosiBase.zucchero && ricetta.dosiBase.zucchero > 0) {
+            const zuccheroCalcolato = ricetta.dosiBase.zucchero * coeffPeso;
+            const zuccheroFin = arrotondaCucchiaino(zuccheroCalcolato);
+            htmlIngredienti += `<li><strong>Angolo Opposto 2:</strong> ${zuccheroFin} cucchiaino/i di Zucchero o Miele.</li>`;
+        }
+
+        // 5. LIEVITO O STARTER
+        if (ricetta.dosiBase.lievito && ricetta.dosiBase.lievito > 0) {
+            // Se c'è un'etichetta speciale (es. yogurt o bicarbonato), non applichiamo il coefficiente moltiplicatore del lievito fresco/madre
+            let coeffMoltiplicatore = ricetta.etichettaLievito ? 1.0 : coeffLievito;
+            const lievitoFin = (ricetta.dosiBase.lievito * coeffPeso * coeffMoltiplicatore).toFixed(1);
+            htmlIngredienti += `<li><strong>Nel Cratere Centrale:</strong> ${lievitoFin} ${unitaLievito} di ${testoLievitoDinamico} <em>(lontano dal sale!)</em></li>`;
+        }
+
+        // 6. INGREDIENTI EXTRA AL BIP o INIZIALI
+        if (ricetta.ingredientiExtra) {
+            ricetta.ingredientiExtra.forEach(ex => {
+                let usaCucchiaino = ex.unita === "cucchiaini" || ex.unita === "cucchiaino";
+                let qtaCalcolata = ex.qtaBase * coeffPeso;
+                
+                // Se usa i cucchiaini arrotonda allo 0.5 più vicino, altrimenti lascia l'intero per i grammi (es. 40g, 53g)
+                let qtaEx = usaCucchiaino ? arrotondaCucchiaino(qtaCalcolata) : qtaCalcolata.toFixed(0);
+                
+                if (parseFloat(qtaEx) > 0) {
+                    let unitaTxt = ex.unita ? ` ${ex.unita}` : " g";
+                    let momentoTxt = ex.momento || "Al segnale acustico (BIP)";
+                    htmlIngredienti += `<li><strong>${momentoTxt}:</strong> ${qtaEx}${unitaTxt} di ${ex.nome}.</li>`;
+                }
+            });
+        }
     }
 
     document.getElementById('lista-ingredienti-dinamica').innerHTML = htmlIngredienti;
